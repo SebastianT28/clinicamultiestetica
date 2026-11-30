@@ -32,6 +32,7 @@ import {
   WhatsAppIcon,
 } from "@/components/icons/clinic-icons";
 import { buildWhatsAppUrl, SITE_CONFIG } from "@/config/site";
+import { HeroFacialIntro } from "@/components/home/hero-facial-intro";
 import {
   HOME_CONTENT,
   type ServiceIconKind,
@@ -164,6 +165,8 @@ export function HomeView() {
 
   return (
     <main id="inicio">
+      <HeroFacialIntro content={dict.hero.intro} />
+
       {/* ─── APARTADO 1: PORTADA PRINCIPAL MINIMALISTA ─── */}
       <section className="cm-hero-outer">
         <div className="cm-hero-stage">

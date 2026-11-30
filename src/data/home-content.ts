@@ -60,6 +60,14 @@ export interface HomeDictionary {
   hero: {
     prevSlideLabel: string;
     nextSlideLabel: string;
+    intro: {
+      regionLabel: string;
+      beforeAlt: string;
+      afterAlt: string;
+      beforeBadge: string;
+      afterBadge: string;
+      skipLabel: string;
+    };
     slides: HeroSlideContent[];
   };
   specialization: {
@@ -197,6 +205,16 @@ export const HOME_CONTENT: Record<Locale, HomeDictionary> = {
     hero: {
       prevSlideLabel: "Diapositiva anterior",
       nextSlideLabel: "Siguiente diapositiva",
+      intro: {
+        regionLabel: "Presentación inicial de transformación facial",
+        beforeAlt:
+          "Rostro femenino previo con líneas de expresión, ojeras marcadas y manchas leves antes del tratamiento facial",
+        afterAlt:
+          "Rostro femenino rejuvenecido y armonizado de forma natural por la Dra. Gabriela Delgado",
+        beforeBadge: "Antes · Imperfección",
+        afterBadge: "Después · Corrección",
+        skipLabel: "Saltar intro",
+      },
       slides: [
         {
           id: "hero-personal",
@@ -571,6 +589,16 @@ export const HOME_CONTENT: Record<Locale, HomeDictionary> = {
     hero: {
       prevSlideLabel: "Previous slide",
       nextSlideLabel: "Next slide",
+      intro: {
+        regionLabel: "Initial facial transformation presentation",
+        beforeAlt:
+          "Female face before facial harmonization showing expression lines, under-eye hollows, and mild sun spots",
+        afterAlt:
+          "Naturally rejuvenated and harmonized female face after treatment by Dr. Gabriela Delgado",
+        beforeBadge: "Before · Imperfection",
+        afterBadge: "After · Correction",
+        skipLabel: "Skip intro",
+      },
       slides: [
         {
           id: "hero-personal",
