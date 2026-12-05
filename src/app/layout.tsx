@@ -3,9 +3,6 @@ import { Inter, Outfit } from "next/font/google";
 import "./globals.css";
 import { SITE_CONFIG } from "@/config/site";
 import { AppInteractionProvider } from "@/lib/i18n-context";
-import { SiteHeader } from "@/components/layout/site-header";
-import { SiteFooter } from "@/components/layout/site-footer";
-import { WhatsAppAssistant } from "@/components/layout/whatsapp-assistant";
 
 const outfit = Outfit({
   variable: "--font-outfit",
@@ -102,10 +99,7 @@ export default function RootLayout({
     >
       <body className="flex min-h-full flex-col font-sans">
         <AppInteractionProvider>
-          <SiteHeader />
           <div className="flex-1">{children}</div>
-          <SiteFooter />
-          <WhatsAppAssistant />
         </AppInteractionProvider>
       </body>
     </html>
