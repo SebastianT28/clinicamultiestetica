@@ -2,6 +2,11 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
+import {
+  getServiceHrefByName,
+  SERVICE_CATALOGS,
+} from "@/components/services/services-data";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -687,18 +692,27 @@ export function HomeView() {
                     <div className="grid grid-cols-12 gap-8">
                       {/* Categoría 1: Cirugía Maxilofacial y Armonización Facial (11 servicios) */}
                       <div className="col-span-8 pr-6 svc-col-divider">
-                        <div className="svc-cat-head">
-                          <span className="svc-cat-dot" aria-hidden="true" />
-                          <span>
-                            Cirugía Maxilofacial y Armonización Facial
+                        <Link
+                          href={SERVICE_CATALOGS.facial.href}
+                          onClick={closeDesktopMenu}
+                          className="svc-cat-head svc-cat-head--link"
+                        >
+                          <span className="inline-flex items-center gap-2">
+                            <span className="svc-cat-dot" aria-hidden="true" />
+                            <span>
+                              Cirugía Maxilofacial y Armonización Facial
+                            </span>
                           </span>
-                        </div>
+                          <span className="text-xs font-semibold txt-gold">
+                            Ver catálogo ↗
+                          </span>
+                        </Link>
                         <div className="grid grid-cols-2 gap-x-2 gap-y-1">
                           {FACIAL_DROPDOWN_SERVICES.map((svc) => (
-                            <a
+                            <Link
                               key={svc}
-                              href="#especialidades"
-                              onClick={() => pickService(svc)}
+                              href={getServiceHrefByName(svc)}
+                              onClick={closeDesktopMenu}
                               className="svc-drop-link"
                             >
                               <span>{svc}</span>
@@ -713,23 +727,32 @@ export function HomeView() {
                                 <path d="M7 17 17 7" />
                                 <path d="M8 7h9v9" />
                               </svg>
-                            </a>
+                            </Link>
                           ))}
                         </div>
                       </div>
 
                       {/* Categoría 2: Cirugía Estética Corporal (5 servicios) */}
                       <div className="col-span-4">
-                        <div className="svc-cat-head">
-                          <span className="svc-cat-dot" aria-hidden="true" />
-                          <span>Cirugía Estética Corporal</span>
-                        </div>
+                        <Link
+                          href={SERVICE_CATALOGS.corporal.href}
+                          onClick={closeDesktopMenu}
+                          className="svc-cat-head svc-cat-head--link"
+                        >
+                          <span className="inline-flex items-center gap-2">
+                            <span className="svc-cat-dot" aria-hidden="true" />
+                            <span>Cirugía Estética Corporal</span>
+                          </span>
+                          <span className="text-xs font-semibold txt-gold">
+                            Ver ↗
+                          </span>
+                        </Link>
                         <div className="space-y-1">
                           {BODY_DROPDOWN_SERVICES.map((svc) => (
-                            <a
+                            <Link
                               key={svc}
-                              href="#especialidades"
-                              onClick={() => pickService(svc)}
+                              href={getServiceHrefByName(svc)}
+                              onClick={closeDesktopMenu}
                               className="svc-drop-link"
                             >
                               <span>{svc}</span>
@@ -744,7 +767,7 @@ export function HomeView() {
                                 <path d="M7 17 17 7" />
                                 <path d="M8 7h9v9" />
                               </svg>
-                            </a>
+                            </Link>
                           ))}
                         </div>
                       </div>
@@ -832,39 +855,51 @@ export function HomeView() {
                 <div className="mob-svc-inner">
                   <div className="px-2 pb-3 pt-1 space-y-3">
                     <div>
-                      <div className="svc-cat-head">
-                        <span className="svc-cat-dot" aria-hidden="true" />
-                        <span>Cirugía Maxilofacial y Armonización Facial</span>
-                      </div>
+                      <Link
+                        href={SERVICE_CATALOGS.facial.href}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="svc-cat-head svc-cat-head--link"
+                      >
+                        <span className="inline-flex items-center gap-2">
+                          <span className="svc-cat-dot" aria-hidden="true" />
+                          <span>Cirugía Maxilofacial y Armonización Facial</span>
+                        </span>
+                      </Link>
                       <div className="space-y-1">
                         {FACIAL_DROPDOWN_SERVICES.map((svc) => (
-                          <a
+                          <Link
                             key={svc}
-                            href="#especialidades"
-                            onClick={() => pickService(svc)}
+                            href={getServiceHrefByName(svc)}
+                            onClick={() => setMobileMenuOpen(false)}
                             className="mob-svc-link"
                           >
                             {svc}
-                          </a>
+                          </Link>
                         ))}
                       </div>
                     </div>
 
                     <div>
-                      <div className="svc-cat-head">
-                        <span className="svc-cat-dot" aria-hidden="true" />
-                        <span>Cirugía Estética Corporal</span>
-                      </div>
+                      <Link
+                        href={SERVICE_CATALOGS.corporal.href}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="svc-cat-head svc-cat-head--link"
+                      >
+                        <span className="inline-flex items-center gap-2">
+                          <span className="svc-cat-dot" aria-hidden="true" />
+                          <span>Cirugía Estética Corporal</span>
+                        </span>
+                      </Link>
                       <div className="space-y-1">
                         {BODY_DROPDOWN_SERVICES.map((svc) => (
-                          <a
+                          <Link
                             key={svc}
-                            href="#especialidades"
-                            onClick={() => pickService(svc)}
+                            href={getServiceHrefByName(svc)}
+                            onClick={() => setMobileMenuOpen(false)}
                             className="mob-svc-link"
                           >
                             {svc}
-                          </a>
+                          </Link>
                         ))}
                       </div>
                     </div>
@@ -1060,14 +1095,13 @@ export function HomeView() {
                             {slide.title}
                           </h3>
                           <div className="flex justify-end">
-                            <a
-                              href="#contacto"
+                            <Link
+                              href={getServiceHrefByName(slide.servicePick)}
                               aria-label={slide.actionAriaLabel}
-                              onClick={() => pickService(slide.servicePick)}
                               className="ref-circle-btn"
                             >
                               <ArrowUpRightSvg className="w-4 h-4" />
-                            </a>
+                            </Link>
                           </div>
                         </div>
                       </div>
@@ -2112,13 +2146,12 @@ export function HomeView() {
               <ul className="m-0 p-0 list-none space-y-1">
                 {HOME_FOOTER_SERVICES.map((svc) => (
                   <li key={svc.label}>
-                    <a
-                      href="#especialidades"
-                      onClick={() => pickService(svc.servicePick)}
+                    <Link
+                      href={getServiceHrefByName(svc.servicePick)}
                       className="ref-footer-link"
                     >
                       {svc.label}
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>
