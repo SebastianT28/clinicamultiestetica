@@ -1,1012 +1,2297 @@
 "use client";
 
-import { useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { GreyPlaceholder } from "@/components/ui/grey-placeholder";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  ArrowRightIcon,
-  BodyContourIcon,
-  CalendarCheckIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  CollagenDropIcon,
-  FacialHarmonyIcon,
-  GlobeTrainingIcon,
-  HarmonyNodesWatermark,
-  HeartCareIcon,
-  MapPinIcon,
-  MaxillofacialIcon,
-  ShieldCheckIcon,
-  StarSolidIcon,
-  WhatsAppIcon,
-} from "@/components/icons/clinic-icons";
+import { Select } from "@/components/ui/select";
 import { buildWhatsAppUrl, SITE_CONFIG } from "@/config/site";
-import { HeroFacialIntro } from "@/components/home/hero-facial-intro";
 import {
-  HOME_CONTENT,
-  type ServiceIconKind,
-  type WhyIconKind,
-} from "@/data/home-content";
-import { useAppInteraction } from "@/lib/i18n-context";
+  BODY_DROPDOWN_SERVICES,
+  FACIAL_DROPDOWN_SERVICES,
+  HOME_ABOUT_BADGES,
+  HOME_CLINICAL_CASES,
+  HOME_COUNTERS,
+  HOME_FOOTER_MENU,
+  HOME_FOOTER_SERVICES,
+  HOME_INFRA_ROWS,
+  HOME_NAV_LINKS,
+  HOME_PILLARS,
+  HOME_PROTOTYPE_FAQS,
+  HOME_SPECIALTY_SLIDES,
+  HOME_TESTIMONIAL_QUOTES,
+  type HomePillarItem,
+} from "@/components/home/home-data";
+import "./home-prototype.css";
 
-function renderServiceIcon(kind: ServiceIconKind) {
+interface SplitSegment {
+  text: string;
+  className?: string;
+}
+
+function SplitTitle({
+  as: Tag = "h2",
+  className = "",
+  segments,
+}: {
+  as?: "h1" | "h2";
+  className?: string;
+  segments: readonly SplitSegment[];
+}) {
+  return (
+    <Tag className={`text-anime-2 ${className}`.trim()}>
+      {segments.map((seg, segIdx) =>
+        seg.className ? (
+          <span key={`${segIdx}-${seg.text}`} className={seg.className}>
+            {seg.text}
+          </span>
+        ) : (
+          <React.Fragment key={`${segIdx}-${seg.text}`}>
+            {seg.text}
+          </React.Fragment>
+        )
+      )}
+    </Tag>
+  );
+}
+
+function ArrowUpRightSvg({ className = "w-3.5 h-3.5" }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      aria-hidden="true"
+    >
+      <path d="M7 17 17 7" />
+      <path d="M8 7h9v9" />
+    </svg>
+  );
+}
+
+function renderAboutBadgeIcon(
+  kind: "maxillofacial" | "shield" | "globe" | "artistic"
+) {
   switch (kind) {
-    case "harmony":
-      return <FacialHarmonyIcon className="size-9" />;
     case "maxillofacial":
-      return <MaxillofacialIcon className="size-9" />;
-    case "collagen":
-      return <CollagenDropIcon className="size-9" />;
-    case "body":
-      return <BodyContourIcon className="size-9" />;
+      return (
+        <svg
+          className="w-5 h-5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          aria-hidden="true"
+        >
+          <path d="M6.5 5.5c0 6.5 1.8 11.2 5.5 14 3.7-2.8 5.5-7.5 5.5-14" />
+          <circle cx="12" cy="9.5" r="2.25" />
+        </svg>
+      );
+    case "shield":
+      return (
+        <svg
+          className="w-5 h-5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          aria-hidden="true"
+        >
+          <path d="M12 3 5 6v5.5c0 4.5 3 8.6 7 9.8 4-1.2 7-5.3 7-9.8V6l-7-3Z" />
+          <path d="m9 12 2 2 4-4" />
+        </svg>
+      );
+    case "globe":
+      return (
+        <svg
+          className="w-5 h-5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="9" />
+          <path d="M3.6 9h16.8" />
+          <path d="M3.6 15h16.8" />
+          <path d="M12 3a14 14 0 0 1 0 18" />
+        </svg>
+      );
+    case "artistic":
+      return (
+        <svg
+          className="w-5 h-5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          aria-hidden="true"
+        >
+          <path d="M12 3.5c-4 0-6.8 3-6.8 7.4 0 4.7 3.1 9.2 6.8 9.2s6.8-4.5 6.8-9.2c0-4.4-2.8-7.4-6.8-7.4Z" />
+          <path d="M9.5 15c.8.6 1.6.9 2.5.9s1.7-.3 2.5-.9" />
+        </svg>
+      );
   }
 }
 
-function renderWhyIcon(kind: WhyIconKind) {
+function renderPillarIcon(kind: HomePillarItem["iconKind"]) {
   switch (kind) {
-    case "globe":
-      return <GlobeTrainingIcon className="size-7" />;
-    case "harmony":
-      return <FacialHarmonyIcon className="size-7" />;
-    case "heart":
-      return <HeartCareIcon className="size-7" />;
+    case "clinic":
+      return (
+        <svg
+          className="w-7 h-7"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          aria-hidden="true"
+        >
+          <path d="M3 21h18" />
+          <path d="M5 21V7l7-4 7 4v14" />
+          <path d="M9 11h6" />
+          <path d="M12 8v6" />
+        </svg>
+      );
     case "shield":
-      return <ShieldCheckIcon className="size-7" />;
+      return (
+        <svg
+          className="w-7 h-7"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          aria-hidden="true"
+        >
+          <path d="M12 3 5 6v5.5c0 4.5 3 8.6 7 9.8 4-1.2 7-5.3 7-9.8V6l-7-3Z" />
+          <path d="M12 8v5" />
+          <path d="M9.5 10.5h5" />
+        </svg>
+      );
+    case "chat":
+      return (
+        <svg
+          className="w-7 h-7"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          aria-hidden="true"
+        >
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          <path d="M8 10h8" />
+          <path d="M8 13h5" />
+        </svg>
+      );
+    case "heart":
+      return (
+        <svg
+          className="w-7 h-7"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          aria-hidden="true"
+        >
+          <path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z" />
+        </svg>
+      );
   }
 }
+
+const SPLIT_VIDEO_TIME = 8.37;
+const GMAP_BASE_QUERY =
+  "-16.39118,-71.54727+(Cl%C3%ADnica%20Multiest%C3%A9tica%20%C2%B7%20Urb.%20Le%C3%B3n%20XIII%20K-8)";
 
 export function HomeView() {
-  const {
-    locale,
-    selectedProcedure,
-    setSelectedProcedure,
-    openWhatsAppModal,
-  } = useAppInteraction();
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const navSubWrapRef = useRef<HTMLDivElement | null>(null);
+  const navSubBtnRef = useRef<HTMLButtonElement | null>(null);
+  const mobBurgerRef = useRef<HTMLButtonElement | null>(null);
+  const mobNavPanelRef = useRef<HTMLDivElement | null>(null);
+  const navCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const dict = HOME_CONTENT[locale];
+  const heroVideoRef = useRef<HTMLVideoElement | null>(null);
+  const svcViewportRef = useRef<HTMLDivElement | null>(null);
+  const svcTrackRef = useRef<HTMLDivElement | null>(null);
+  const parallaxSectionRef = useRef<HTMLElement | null>(null);
+  const parallaxImgWrapRef = useRef<HTMLDivElement | null>(null);
+  const cursorDotRef = useRef<HTMLDivElement | null>(null);
 
-  // Apartado 1: Portada principal minimalista (2 diapositivas)
-  const [heroIndex, setHeroIndex] = useState(0);
-  const heroSlides = dict.hero.slides;
-  const activeHero = heroSlides[heroIndex] ?? heroSlides[0];
-
-  // Apartado 3: Servicios de Excelencia (carrusel limpio de 4 tarjetas)
-  const [servicePage, setServicePage] = useState(0);
-  const cardsPerPage = 4;
-  const totalServicePages = Math.max(
-    1,
-    Math.ceil(dict.servicesSection.items.length / cardsPerPage)
+  const [animReady, setAnimReady] = useState(false);
+  const [headerState, setHeaderState] = useState<"top" | "hide" | "active">(
+    "top"
   );
-  const safeServicePage = Math.min(servicePage, totalServicePages - 1);
-  const visibleServices = dict.servicesSection.items.slice(
-    safeServicePage * cardsPerPage,
-    safeServicePage * cardsPerPage + cardsPerPage
+  const [desktopSubmenuOpen, setDesktopSubmenuOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobServicesOpen, setMobServicesOpen] = useState(false);
+
+  const [heroChapter, setHeroChapter] = useState<"1 / 2" | "2 / 2">("1 / 2");
+  const [heroVideoOpacity, setHeroVideoOpacity] = useState(1);
+
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const [carouselPaused, setCarouselPaused] = useState(false);
+
+  const [counterValues, setCounterValues] = useState<number[]>(() =>
+    HOME_COUNTERS.map((c) => c.target)
+  );
+  const countersAnimatedRef = useRef(false);
+
+  const [pressedPillarId, setPressedPillarId] = useState<string | null>(null);
+
+  const [quoteIdx, setQuoteIdx] = useState(0);
+  const [quoteFading, setQuoteFading] = useState(false);
+  const quoteAnimatingRef = useRef(false);
+
+  const [mapMode, setMapMode] = useState<"street" | "sat">("street");
+  const [mapFading, setMapFading] = useState(false);
+
+  const [openFaqId, setOpenFaqId] = useState<string | null>("faq-1");
+
+  const [formName, setFormName] = useState("");
+  const [formPhone, setFormPhone] = useState("");
+  const [selectedService, setSelectedService] = useState<string>(
+    FACIAL_DROPDOWN_SERVICES[0]
+  );
+  const [formStatus, setFormStatus] = useState("");
+
+  const closeDesktopMenu = useCallback(() => {
+    if (navCloseTimerRef.current) {
+      clearTimeout(navCloseTimerRef.current);
+      navCloseTimerRef.current = null;
+    }
+    setDesktopSubmenuOpen(false);
+  }, []);
+
+  const openDesktopMenu = useCallback(() => {
+    if (navCloseTimerRef.current) {
+      clearTimeout(navCloseTimerRef.current);
+      navCloseTimerRef.current = null;
+    }
+    setDesktopSubmenuOpen(true);
+  }, []);
+
+  const pickService = useCallback(
+    (svcName: string) => {
+      setSelectedService(svcName);
+      closeDesktopMenu();
+      setMobileMenuOpen(false);
+    },
+    [closeDesktopMenu]
   );
 
-  // Apartado 7: Formulario minimalista de reserva de citas web
-  const [patientName, setPatientName] = useState("");
-  const [patientPhone, setPatientPhone] = useState("");
-  const [patientEmail, setPatientEmail] = useState("");
-  const [privacyAccepted, setPrivacyAccepted] = useState(true);
-  const [privacyError, setPrivacyError] = useState(false);
-  const [bookingConfirmed, setBookingConfirmed] = useState(false);
+  // Cerrar menús al hacer clic afuera o pulsar Escape
+  useEffect(() => {
+    const onDocClick = (e: MouseEvent) => {
+      if (
+        navSubWrapRef.current &&
+        !navSubWrapRef.current.contains(e.target as Node)
+      ) {
+        closeDesktopMenu();
+      }
+    };
 
-  const buildBookingWhatsAppMessage = () => {
-    const cleanName = patientName.trim();
-    const cleanPhone = patientPhone.trim();
-    const cleanEmail = patientEmail.trim();
-    const cleanProc = selectedProcedure.trim();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        const activeEl = document.activeElement;
+        if (desktopSubmenuOpen) {
+          const focusInside = navSubWrapRef.current?.contains(activeEl);
+          closeDesktopMenu();
+          if (focusInside) navSubBtnRef.current?.focus();
+        }
+        if (mobileMenuOpen) {
+          const focusInsideMob = mobNavPanelRef.current?.contains(activeEl);
+          setMobileMenuOpen(false);
+          if (focusInsideMob) mobBurgerRef.current?.focus();
+        }
+      }
+    };
 
-    return `Buen día, mi nombre es ${cleanName} y deseo agendar una cita con la Dra. Gabriela Delgado. Motivo o servicio de interés: ${cleanProc}. Datos de contacto: ${cleanPhone} · ${cleanEmail}.`;
-  };
+    document.addEventListener("click", onDocClick);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("click", onDocClick);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [closeDesktopMenu, desktopSubmenuOpen, mobileMenuOpen]);
 
-  const handleBookingSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!privacyAccepted) {
-      setPrivacyError(true);
+  // Header inteligente al hacer scroll + efecto parallax en el banner de video
+  useEffect(() => {
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    const handleScrollAndResize = () => {
+      const y = window.scrollY;
+      if (y <= 210) {
+        setHeaderState("top");
+      } else if (y < 560) {
+        setHeaderState("hide");
+      } else {
+        setHeaderState("active");
+      }
+
+      const sec = parallaxSectionRef.current;
+      const wrap = parallaxImgWrapRef.current;
+      if (sec && wrap) {
+        if (reduced || window.innerWidth < 768) {
+          wrap.style.transform = "";
+        } else {
+          const rect = sec.getBoundingClientRect();
+          if (rect.bottom > 0 && rect.top < window.innerHeight) {
+            const progress =
+              (window.innerHeight - rect.top) /
+              (window.innerHeight + rect.height);
+            wrap.style.transform = `scale(1.12) translateY(${(progress - 0.5) * 40}px)`;
+          } else {
+            wrap.style.transform = "";
+          }
+        }
+      }
+    };
+
+    const raf = requestAnimationFrame(handleScrollAndResize);
+    window.addEventListener("scroll", handleScrollAndResize, { passive: true });
+    window.addEventListener("resize", handleScrollAndResize);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", handleScrollAndResize);
+      window.removeEventListener("resize", handleScrollAndResize);
+    };
+  }, []);
+
+  // Medición responsiva y desplazamiento suave del carrusel de Especialidades
+  const scrollToSlide = useCallback((slideIdx: number, smooth: boolean) => {
+    const w = window.innerWidth;
+    const vis = w >= 1056 ? 3 : w >= 736 ? 2 : 1;
+    const maxIdx = Math.max(0, HOME_SPECIALTY_SLIDES.length - vis);
+    const clampedIdx = slideIdx > maxIdx ? 0 : slideIdx < 0 ? maxIdx : slideIdx;
+
+    const viewport = svcViewportRef.current;
+    const track = svcTrackRef.current;
+    const firstCard = track?.querySelector<HTMLElement>(".carousel-card");
+    if (viewport && track && firstCard) {
+      const gapPx =
+        parseFloat(
+          getComputedStyle(track).columnGap || getComputedStyle(track).gap || "24"
+        ) || 24;
+      const stepPx = firstCard.getBoundingClientRect().width + gapPx;
+      const reduced = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+      viewport.scrollTo({
+        left: Math.round(clampedIdx * stepPx),
+        behavior: smooth && !reduced ? "smooth" : "auto",
+      });
+    }
+    return clampedIdx;
+  }, []);
+
+  useEffect(() => {
+    const onResize = () => {
+      setCurrentSlide((prev) => scrollToSlide(prev, false));
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [scrollToSlide]);
+
+  const advanceCarousel = useCallback(
+    (delta: number) => {
+      setCurrentSlide((prev) => scrollToSlide(prev + delta, true));
+    },
+    [scrollToSlide]
+  );
+
+  useEffect(() => {
+    if (carouselPaused) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = setInterval(() => advanceCarousel(1), 5400);
+    return () => clearInterval(id);
+  }, [advanceCarousel, carouselPaused]);
+
+  // Motor de apariciones (.text-anime-2, .wow-up, .img-curtain), conteo de métricas y cursor puntual
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (reducedMotion) {
+      heroVideoRef.current?.pause();
       return;
     }
-    setPrivacyError(false);
-    setBookingConfirmed(true);
-    const url = buildWhatsAppUrl(buildBookingWhatsAppMessage());
-    window.open(url, "_blank", "noopener,noreferrer");
+
+    const readyRaf = requestAnimationFrame(() => {
+      setAnimReady(true);
+    });
+
+    const revealObserver = new IntersectionObserver(
+      (entries, obs) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-inview");
+          obs.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -5% 0px" }
+    );
+
+    root
+      .querySelectorAll(".text-anime-2, .wow-up, .img-curtain")
+      .forEach((el) => revealObserver.observe(el));
+
+    const counterBox = root.querySelector(".counter-unified-box");
+    const counterObserver = new IntersectionObserver(
+      (entries, obs) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting || countersAnimatedRef.current) return;
+          countersAnimatedRef.current = true;
+          obs.unobserve(entry.target);
+
+          const duration = 2800;
+          const tStart = performance.now();
+          const tick = (now: number) => {
+            const p = Math.min(1, (now - tStart) / duration);
+            const eased = 1 - Math.pow(1 - p, 4);
+            setCounterValues(
+              HOME_COUNTERS.map((c) => Math.round(c.target * eased))
+            );
+            if (p < 1) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        });
+      },
+      { threshold: 0.3 }
+    );
+
+    if (counterBox) counterObserver.observe(counterBox);
+
+    let cursorRaf = 0;
+    const cursorEl = cursorDotRef.current;
+    let cleanupPointer: (() => void) | null = null;
+
+    if (
+      cursorEl &&
+      window.matchMedia("(hover: hover) and (pointer: fine)").matches
+    ) {
+      let targetX = -40;
+      let targetY = -40;
+      let curX = -40;
+      let curY = -40;
+      let active = false;
+
+      const onMove = (e: PointerEvent) => {
+        targetX = e.clientX;
+        targetY = e.clientY;
+        if (!active) {
+          curX = targetX;
+          curY = targetY;
+          active = true;
+          cursorEl.style.opacity = "0.85";
+        }
+      };
+
+      window.addEventListener("pointermove", onMove, { passive: true });
+      cleanupPointer = () => window.removeEventListener("pointermove", onMove);
+
+      const renderCursor = () => {
+        if (active) {
+          curX += (targetX - curX) * 0.15;
+          curY += (targetY - curY) * 0.15;
+          cursorEl.style.transform = `translate3d(${curX - 4}px, ${curY - 4}px, 0)`;
+        }
+        cursorRaf = requestAnimationFrame(renderCursor);
+      };
+      cursorRaf = requestAnimationFrame(renderCursor);
+    }
+
+    return () => {
+      cancelAnimationFrame(readyRaf);
+      cancelAnimationFrame(cursorRaf);
+      cleanupPointer?.();
+      revealObserver.disconnect();
+      counterObserver.disconnect();
+    };
+  }, []);
+
+  const toggleHeroChapter = () => {
+    const vid = heroVideoRef.current;
+    if (!vid) return;
+    const nextTime =
+      vid.currentTime < SPLIT_VIDEO_TIME ? SPLIT_VIDEO_TIME + 0.08 : 0.05;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      vid.currentTime = nextTime;
+      vid.play().catch(() => {});
+      return;
+    }
+    setHeroVideoOpacity(0.32);
+    setTimeout(() => {
+      vid.currentTime = nextTime;
+      vid.play().catch(() => {});
+      requestAnimationFrame(() => setHeroVideoOpacity(1));
+    }, 220);
   };
 
-  const renderHeroSlideControls = () => (
-    <div
-      role="group"
-      aria-label={
-        locale === "es"
-          ? "Control de portada principal"
-          : "Hero slide controls"
-      }
-      className="cm-hero-controls-dock"
-    >
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        aria-label={dict.hero.prevSlideLabel}
-        onClick={() =>
-          setHeroIndex(
-            (prev) => (prev - 1 + heroSlides.length) % heroSlides.length
-          )
-        }
-        className="cm-hero-arrow-btn"
-      >
-        <ChevronLeftIcon className="size-5" />
-      </Button>
-      <span className="px-2 font-heading text-sm font-medium text-foreground">
-        {heroIndex + 1} / {heroSlides.length}
-      </span>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        aria-label={dict.hero.nextSlideLabel}
-        onClick={() => setHeroIndex((prev) => (prev + 1) % heroSlides.length)}
-        className="cm-hero-arrow-btn"
-      >
-        <ChevronRightIcon className="size-5" />
-      </Button>
-    </div>
-  );
+  const handleNextQuote = () => {
+    if (quoteAnimatingRef.current) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setQuoteIdx((prev) => (prev + 1) % HOME_TESTIMONIAL_QUOTES.length);
+      return;
+    }
+    quoteAnimatingRef.current = true;
+    setQuoteFading(true);
+    setTimeout(() => {
+      setQuoteIdx((prev) => (prev + 1) % HOME_TESTIMONIAL_QUOTES.length);
+      setQuoteFading(false);
+      setTimeout(() => {
+        quoteAnimatingRef.current = false;
+      }, 380);
+    }, 260);
+  };
+
+  const handleMapModeChange = (mode: "street" | "sat") => {
+    if (mode === mapMode) return;
+    setMapFading(true);
+    setMapMode(mode);
+    setTimeout(() => setMapFading(false), 240);
+  };
+
+  const handleBookingSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const cleanName = formName.trim() || "Paciente";
+    const cleanPhone = formPhone.trim();
+    const phoneNote = cleanPhone ? ` (${cleanPhone})` : "";
+    const msg = `Buen día, soy ${cleanName}${phoneNote} y deseo evaluar ${selectedService} con la Dra. Gabriela Delgado.`;
+    setFormStatus(
+      `Listo para enviar a WhatsApp (${SITE_CONFIG.whatsappDisplay}): ${msg}`
+    );
+    window.open(buildWhatsAppUrl(msg), "_blank", "noopener,noreferrer");
+  };
+
+  const gmapEmbedSrc =
+    mapMode === "sat"
+      ? `https://maps.google.com/maps?q=${GMAP_BASE_QUERY}&t=k&z=18&hl=es&ie=UTF8&iwloc=&output=embed`
+      : `https://maps.google.com/maps?q=${GMAP_BASE_QUERY}&t=&z=17&hl=es&ie=UTF8&iwloc=&output=embed`;
+
+  const directWaFloatUrl =
+    "https://wa.me/51960928384?text=Hola%20Dra.%20Gabriela%20Delgado,%20deseo%20agendar%20una%20evaluaci%C3%B3n";
 
   return (
-    <main id="inicio">
-      <HeroFacialIntro content={dict.hero.intro} />
+    <div
+      ref={rootRef}
+      data-anim-ready={animReady ? "true" : "false"}
+      className="home-ref-root"
+    >
+      {/* 0. HEADER FLOTANTE E INTELIGENTE + SUBMENÚ DE CRISTAL TRANSLÚCIDO */}
+      <header id="ref-header" className="ref-header" data-state={headerState}>
+        <div className="ref-header-backdrop" aria-hidden="true" />
+        <div className="ref-container">
+          <div className="ref-header-bar">
+            <a
+              href="#inicio"
+              className="inline-flex items-center min-w-0 shrink-0"
+            >
+              <Image
+                src="/brand/logo-horizontal-dra-gabriela-blanco-dorado.png"
+                alt="Dra. Gabriela Delgado Clínica Multiestética"
+                width={260}
+                height={72}
+                priority
+                className="ref-logo-img select-none"
+              />
+            </a>
 
-      {/* ─── APARTADO 1: PORTADA PRINCIPAL MINIMALISTA ─── */}
-      <section className="cm-hero-outer">
-        <div className="cm-hero-stage">
-          <div className="cm-container">
-            <div className="grid grid-cols-1 items-center gap-5 lg:grid-cols-12 lg:gap-x-12 lg:gap-y-7">
-              {/* 1.º en móvil / Columna derecha completa en escritorio: Retrato sin superposiciones + selector */}
-              <div className="order-1 lg:col-span-6 lg:col-start-7 lg:row-span-2 lg:row-start-1 lg:self-center">
-                <GreyPlaceholder
-                  src={activeHero.imageSrc}
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  imgClassName="object-top"
-                  isVideo={Boolean(activeHero.isVideo)}
-                  aspectClassName="aspect-[5/4] sm:aspect-[16/11] lg:aspect-[5/4]"
-                  title={activeHero.portraitTitle}
-                />
+            <nav
+              aria-label="Menú principal"
+              className="ref-nav-desktop flex-1 items-center justify-between pl-6 xl:pl-12 text-base font-medium txt-white"
+            >
+              <div className="flex items-center justify-center gap-2 xl:gap-5 mx-auto">
+                <div
+                  id="nav-sub-wrap"
+                  ref={navSubWrapRef}
+                  data-submenu-open={desktopSubmenuOpen ? "true" : "false"}
+                  className="nav-sub-wrap relative"
+                  onMouseEnter={() => {
+                    if (
+                      window.matchMedia("(hover: hover) and (pointer: fine)")
+                        .matches
+                    ) {
+                      openDesktopMenu();
+                    }
+                  }}
+                  onMouseLeave={() => {
+                    if (
+                      window.matchMedia("(hover: hover) and (pointer: fine)")
+                        .matches
+                    ) {
+                      navCloseTimerRef.current = setTimeout(
+                        () => setDesktopSubmenuOpen(false),
+                        140
+                      );
+                    }
+                  }}
+                  onBlur={(e) => {
+                    if (
+                      !e.currentTarget.contains(e.relatedTarget as Node | null)
+                    ) {
+                      closeDesktopMenu();
+                    }
+                  }}
+                >
+                  <Button
+                    ref={navSubBtnRef}
+                    id="nav-sub-btn"
+                    type="button"
+                    variant="ghost"
+                    aria-haspopup="true"
+                    aria-expanded={desktopSubmenuOpen}
+                    aria-controls="nav-sub-menu"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (desktopSubmenuOpen) {
+                        closeDesktopMenu();
+                      } else {
+                        openDesktopMenu();
+                      }
+                    }}
+                    className="nav-top-link"
+                  >
+                    <span>Servicios</span>
+                    <svg
+                      id="nav-sub-chevron"
+                      className="nav-chevron w-4 h-4"
+                      style={{
+                        transform: desktopSubmenuOpen
+                          ? "rotate(180deg)"
+                          : "rotate(0deg)",
+                      }}
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      aria-hidden="true"
+                    >
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </Button>
 
-                <div className="mt-3.5 flex items-center justify-center sm:justify-start lg:mt-4 lg:justify-end">
-                  {renderHeroSlideControls()}
-                </div>
-              </div>
-
-              {/* 2.º en móvil / Columna izquierda superior en escritorio: Titular H1 */}
-              <div className="order-2 flex flex-col items-start lg:col-span-6 lg:col-start-1 lg:row-start-1 lg:self-end">
-                <h1 className="m-0 text-3xl leading-tight tracking-tight text-foreground sm:text-5xl xl:text-[3.375rem] xl:leading-[1.12]">
-                  {activeHero.titleLead}
-                  <span className="cm-accent-sapphire">
-                    {activeHero.titleAccent}
-                  </span>
-                  {activeHero.titleTrail}
-                </h1>
-              </div>
-
-              {/* 3.º en móvil / Columna izquierda inferior en escritorio: Tarjeta descriptiva sin tapar a la doctora */}
-              <div className="order-3 sm:max-w-md lg:col-span-6 lg:col-start-1 lg:row-start-2 lg:max-w-lg lg:self-start">
-                <div className="cm-chamfer-card">
-                  <p className="m-0 text-sm leading-relaxed text-muted-foreground sm:text-base">
-                    {activeHero.cardDescription}
-                  </p>
-                  <div className="mt-5">
-                    {activeHero.ctaTarget === "booking" ? (
-                      <Button
-                        type="button"
-                        onClick={() => openWhatsAppModal()}
-                        className="cm-btn-cavadas"
-                      >
-                        <span>{activeHero.ctaLabel}</span>
-                        <span className="cm-btn-cavadas-box" aria-hidden="true">
-                          <ArrowRightIcon className="cm-btn-cavadas-arrow" />
-                        </span>
-                      </Button>
-                    ) : (
-                      <Button asChild className="cm-btn-cavadas">
-                        <Link href="/servicios">
-                          <span>{activeHero.ctaLabel}</span>
-                          <span className="cm-btn-cavadas-box" aria-hidden="true">
-                            <ArrowRightIcon className="cm-btn-cavadas-arrow" />
+                  <div
+                    id="nav-sub-menu"
+                    data-open={desktopSubmenuOpen ? "true" : "false"}
+                    inert={!desktopSubmenuOpen}
+                    className="svc-dropdown-shell"
+                  >
+                    <div className="grid grid-cols-12 gap-8">
+                      {/* Categoría 1: Cirugía Maxilofacial y Armonización Facial (11 servicios) */}
+                      <div className="col-span-8 pr-6 svc-col-divider">
+                        <div className="svc-cat-head">
+                          <span className="svc-cat-dot" aria-hidden="true" />
+                          <span>
+                            Cirugía Maxilofacial y Armonización Facial
                           </span>
-                        </Link>
-                      </Button>
-                    )}
+                        </div>
+                        <div className="grid grid-cols-2 gap-x-2 gap-y-1">
+                          {FACIAL_DROPDOWN_SERVICES.map((svc) => (
+                            <a
+                              key={svc}
+                              href="#especialidades"
+                              onClick={() => pickService(svc)}
+                              className="svc-drop-link"
+                            >
+                              <span>{svc}</span>
+                              <svg
+                                className="svc-drop-arrow"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                aria-hidden="true"
+                              >
+                                <path d="M7 17 17 7" />
+                                <path d="M8 7h9v9" />
+                              </svg>
+                            </a>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Categoría 2: Cirugía Estética Corporal (5 servicios) */}
+                      <div className="col-span-4">
+                        <div className="svc-cat-head">
+                          <span className="svc-cat-dot" aria-hidden="true" />
+                          <span>Cirugía Estética Corporal</span>
+                        </div>
+                        <div className="space-y-1">
+                          {BODY_DROPDOWN_SERVICES.map((svc) => (
+                            <a
+                              key={svc}
+                              href="#especialidades"
+                              onClick={() => pickService(svc)}
+                              className="svc-drop-link"
+                            >
+                              <span>{svc}</span>
+                              <svg
+                                className="svc-drop-arrow"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                aria-hidden="true"
+                              >
+                                <path d="M7 17 17 7" />
+                                <path d="M8 7h9v9" />
+                              </svg>
+                            </a>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {HOME_NAV_LINKS.map((item) => (
+                  <a key={item.href} href={item.href} className="nav-top-link">
+                    {item.label}
+                  </a>
+                ))}
+              </div>
+
+              <a
+                href="#contacto"
+                className="ref-btn ref-btn--header shrink-0"
+              >
+                <span>AGENDAR CITA</span>
+                <span className="ref-btn-circle" aria-hidden="true">
+                  <ArrowUpRightSvg />
+                </span>
+              </a>
+            </nav>
+
+            <Button
+              ref={mobBurgerRef}
+              id="mob-burger"
+              type="button"
+              variant="ghost"
+              aria-label={mobileMenuOpen ? "Cerrar menú" : "Abrir menú"}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mob-nav-panel"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              className="ref-burger-btn"
+            >
+              <span className="burger-line" aria-hidden="true" />
+              <span className="burger-line" aria-hidden="true" />
+              <span className="burger-line" aria-hidden="true" />
+            </Button>
+          </div>
+
+          <div
+            ref={mobNavPanelRef}
+            id="mob-nav-panel"
+            data-open={mobileMenuOpen ? "true" : "false"}
+            inert={!mobileMenuOpen}
+            className="ref-mobile-menu space-y-1 text-base"
+          >
+            <div
+              data-open={mobServicesOpen ? "true" : "false"}
+              className="mob-svc-group"
+            >
+              <Button
+                type="button"
+                variant="ghost"
+                aria-expanded={mobServicesOpen}
+                aria-controls="mob-svc-subpanel"
+                onClick={() => setMobServicesOpen((v) => !v)}
+                className="mob-svc-summary"
+              >
+                <span>Servicios</span>
+                <svg
+                  className="nav-chevron w-4 h-4"
+                  style={{
+                    transform: mobServicesOpen
+                      ? "rotate(180deg)"
+                      : "rotate(0deg)",
+                  }}
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </Button>
+
+              <div
+                id="mob-svc-subpanel"
+                inert={!mobServicesOpen}
+                className="mob-svc-panel"
+              >
+                <div className="mob-svc-inner">
+                  <div className="px-2 pb-3 pt-1 space-y-3">
+                    <div>
+                      <div className="svc-cat-head">
+                        <span className="svc-cat-dot" aria-hidden="true" />
+                        <span>Cirugía Maxilofacial y Armonización Facial</span>
+                      </div>
+                      <div className="space-y-1">
+                        {FACIAL_DROPDOWN_SERVICES.map((svc) => (
+                          <a
+                            key={svc}
+                            href="#especialidades"
+                            onClick={() => pickService(svc)}
+                            className="mob-svc-link"
+                          >
+                            {svc}
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="svc-cat-head">
+                        <span className="svc-cat-dot" aria-hidden="true" />
+                        <span>Cirugía Estética Corporal</span>
+                      </div>
+                      <div className="space-y-1">
+                        {BODY_DROPDOWN_SERVICES.map((svc) => (
+                          <a
+                            key={svc}
+                            href="#especialidades"
+                            onClick={() => pickService(svc)}
+                            className="mob-svc-link"
+                          >
+                            {svc}
+                          </a>
+                        ))}
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
+
+            {HOME_NAV_LINKS.map((item, idx) => (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className={`mob-nav-link ${idx === HOME_NAV_LINKS.length - 1 ? "font-semibold" : ""}`.trim()}
+              >
+                {item.label}
+              </a>
+            ))}
           </div>
         </div>
-      </section>
+      </header>
 
-      {/* ─── APARTADO 2: ESPECIALIZACIÓN Y MARCA PERSONAL ─── */}
-      <section id="especializacion" className="cm-section">
-        <div className="cm-container">
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14">
-            <div className="lg:col-span-7">
-              <h2 className="m-0 text-3xl leading-tight tracking-tight text-foreground sm:text-4xl xl:text-[2.875rem] xl:leading-[1.15]">
-                {dict.specialization.titleLead}
-                <span className="cm-accent-sapphire">
-                  {dict.specialization.titleAccent}
-                </span>
-              </h2>
+      <main>
+        {/* 1. HERO CON VIDEO CINEMATOGRÁFICO EN BUCLE A PANTALLA COMPLETA */}
+        <section
+          id="inicio"
+          aria-label="Portada clínica Dra. Gabriela Delgado"
+          className="ref-hero"
+        >
+          <Image
+            src="/images/doctora/dra-hero-1.jpg"
+            alt="Dra. Gabriela Delgado Silva, cirujana facial y maxilofacial en Arequipa"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-top select-none"
+          />
+          <video
+            ref={heroVideoRef}
+            id="hero-bg-video"
+            src="/videos/video-portada-bucle-01-05.mp4"
+            poster="/images/doctora/dra-hero-1.jpg"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            onTimeUpdate={(e) => {
+              const nextChap =
+                e.currentTarget.currentTime < SPLIT_VIDEO_TIME
+                  ? "1 / 2"
+                  : "2 / 2";
+              setHeroChapter((prev) => (prev === nextChap ? prev : nextChap));
+            }}
+            style={{ opacity: heroVideoOpacity }}
+            className="hero-video-fade absolute inset-0 w-full h-full object-cover select-none"
+          />
+          <div className="ref-hero-veil absolute inset-0 pointer-events-none" />
 
-              <div className="cm-portrait-pocket-wrap mt-8 grid grid-cols-1 gap-4 md:grid-cols-12 md:items-end">
-                <div className="md:col-span-8">
-                  <GreyPlaceholder
-                    src={dict.specialization.imageSrc}
-                    sizes="(max-width: 768px) 100vw, 50vw"
-                    aspectClassName="aspect-[4/3]"
-                    title={dict.specialization.portraitTitle}
+          <div className="hero-scene-dock hidden sm:inline-flex absolute left-8 top-1/2 -translate-y-1/2 z-20 items-center gap-1 p-1 rounded-full">
+            <Button
+              id="hero-prev-btn"
+              type="button"
+              variant="ghost"
+              aria-label="Escena anterior de portada"
+              onClick={toggleHeroChapter}
+              className="hero-step-btn"
+            >
+              <svg
+                className="w-4 h-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                aria-hidden="true"
+              >
+                <path d="m15 6-6 6 6 6" />
+              </svg>
+            </Button>
+            <span
+              id="hero-slide-count"
+              className="px-2 text-xs font-semibold txt-white"
+            >
+              {heroChapter}
+            </span>
+            <Button
+              id="hero-next-btn"
+              type="button"
+              variant="ghost"
+              aria-label="Siguiente escena de portada"
+              onClick={toggleHeroChapter}
+              className="hero-step-btn"
+            >
+              <svg
+                className="w-4 h-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                aria-hidden="true"
+              >
+                <path d="m9 6 6 6-6 6" />
+              </svg>
+            </Button>
+          </div>
+
+          <div className="absolute bottom-7 left-1/2 -translate-x-1/2 z-20">
+            <a
+              href="#home-about"
+              aria-label="Bajar a conocer a la Dra. Gabriela Delgado"
+              className="down-bounce min-w-11 min-h-12 inline-flex items-center justify-center no-underline"
+            >
+              <span className="scroll-mouse-pill">
+                <svg
+                  className="w-4 h-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  aria-hidden="true"
+                >
+                  <path d="M12 5v14" />
+                  <path d="m17 14-5 5-5-5" />
+                </svg>
+              </span>
+            </a>
+          </div>
+        </section>
+
+        {/* 2. ESPECIALIDADES / EXPERIENCIAS EXCLUSIVAS */}
+        <section id="especialidades" className="ref-specialties">
+          <div className="ref-container">
+            <div className="sec-intro-center">
+              <span className="sec-kicker sec-kicker--white wow-up">
+                Especialidades
+              </span>
+              <SplitTitle
+                className="sec-title sec-title--white"
+                segments={[{ text: "Experiencias Exclusivas" }]}
+              />
+            </div>
+
+            <div
+              className="carousel-shell"
+              onMouseEnter={() => setCarouselPaused(true)}
+              onMouseLeave={() => setCarouselPaused(false)}
+              onFocus={() => setCarouselPaused(true)}
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                  setCarouselPaused(false);
+                }
+              }}
+              onTouchStart={() => setCarouselPaused(true)}
+            >
+              <Button
+                id="svc-prev"
+                type="button"
+                variant="ghost"
+                aria-label="Anterior especialidad"
+                onClick={() => advanceCarousel(-1)}
+                className="carousel-arrow left-0"
+              >
+                <svg
+                  className="w-5 h-5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  aria-hidden="true"
+                >
+                  <path d="m15 6-6 6 6 6" />
+                </svg>
+              </Button>
+
+              <div ref={svcViewportRef} className="carousel-viewport">
+                <div
+                  ref={svcTrackRef}
+                  id="svc-track"
+                  className="carousel-track"
+                >
+                  {HOME_SPECIALTY_SLIDES.map((slide) => (
+                    <article key={slide.id} className="carousel-card">
+                      <div className="cut-100 img-sheen specialty-card-media">
+                        <Image
+                          src={slide.imageSrc}
+                          alt={slide.imageAlt}
+                          fill
+                          sizes="(min-width: 1056px) 33vw, (min-width: 736px) 50vw, 100vw"
+                          className="object-cover"
+                        />
+                        <div className="specialty-card-wash absolute inset-0 p-5 flex flex-col justify-between">
+                          <h3 className="specialty-card-title font-bold">
+                            {slide.title}
+                          </h3>
+                          <div className="flex justify-end">
+                            <a
+                              href="#contacto"
+                              aria-label={slide.actionAriaLabel}
+                              onClick={() => pickService(slide.servicePick)}
+                              className="ref-circle-btn"
+                            >
+                              <ArrowUpRightSvg className="w-4 h-4" />
+                            </a>
+                          </div>
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+
+              <Button
+                id="svc-next"
+                type="button"
+                variant="ghost"
+                aria-label="Siguiente especialidad"
+                onClick={() => advanceCarousel(1)}
+                className="carousel-arrow right-0"
+              >
+                <svg
+                  className="w-5 h-5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  aria-hidden="true"
+                >
+                  <path d="m9 6 6 6-6 6" />
+                </svg>
+              </Button>
+            </div>
+
+            <div className="mt-4 flex justify-center">
+              <span
+                id="svc-count"
+                className="svc-count-pill px-4 py-1.5 rounded-full text-sm font-semibold"
+              >
+                {currentSlide + 1} / {HOME_SPECIALTY_SLIDES.length}{" "}
+                especialidades
+              </span>
+            </div>
+          </div>
+        </section>
+
+        {/* 3. DRA. GABRIELA DELGADO SILVA — RETRATOS ESCALONADOS */}
+        <section id="home-about" className="sec-white py-14 sm:py-20">
+          <div className="ref-container">
+            <div className="ref-two-col">
+              <div className="staggered-portraits">
+                <div className="portrait-lower-left cut-100 img-curtain img-sheen">
+                  <Image
+                    src="/images/doctora/dra-quien-soy.jpg"
+                    alt="Dra. Gabriela Delgado Silva en su consultorio de Arequipa"
+                    fill
+                    sizes="(min-width: 992px) 28vw, 58vw"
+                    className="object-cover block"
+                  />
+                </div>
+                <div className="portrait-upper-right cut-100 img-curtain img-sheen">
+                  <Image
+                    src="/images/doctora/dra-especializacion.jpg"
+                    alt="Dra. Gabriela Delgado en evaluación maxilofacial"
+                    fill
+                    sizes="(min-width: 992px) 26vw, 54vw"
+                    className="object-cover block"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-5">
+                <SplitTitle
+                  as="h1"
+                  className="sec-title sec-title--ink"
+                  segments={[{ text: "Dra. Gabriela Delgado Silva" }]}
+                />
+                <p className="m-0 text-base font-bold uppercase txt-sapphire wow-up">
+                  Cirugía Facial, Maxilofacial y Armonización Facial en Cayma,
+                  Arequipa
+                </p>
+                <p className="m-0 text-base leading-relaxed txt-body wow-up">
+                  La Dra. Gabriela Delgado une precisión anatómica, ciencia y
+                  sensibilidad humana en cada valoración facial. Realza tus
+                  proporciones y tu seguridad personal sin moldes artificiales.
+                </p>
+                <p className="m-0 text-base leading-relaxed txt-body wow-up">
+                  Suma más de 18 años de experiencia médica y constante
+                  preparación internacional en Clínica Multiestética.
+                </p>
+
+                <div className="about-badges-grid pt-4">
+                  {HOME_ABOUT_BADGES.map((badge, idx) => (
+                    <div
+                      key={badge.id}
+                      style={
+                        {
+                          "--wow-delay": `${Math.min(idx * 200, 600)}ms`,
+                        } as React.CSSProperties
+                      }
+                      className="wow-up flex items-center gap-3.5"
+                    >
+                      <span className="gold-soft-icon w-12 h-12 rounded-full flex items-center justify-center shrink-0">
+                        {renderAboutBadgeIcon(badge.icon)}
+                      </span>
+                      <h3 className="m-0 text-base font-bold txt-ink">
+                        {badge.label}
+                      </h3>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 4. INFRAESTRUCTURA MODERNA EN CAYMA */}
+        <section className="sec-navy py-14 sm:py-20">
+          <div className="ref-container">
+            <div className="sec-intro-center mb-12">
+              <span className="sec-kicker sec-kicker--white wow-up">
+                Nuestra clínica en Cayma cuenta con
+              </span>
+              <SplitTitle
+                className="sec-title sec-title--white"
+                segments={[{ text: "Infraestructura Moderna" }]}
+              />
+            </div>
+
+            <div className="ref-two-col">
+              <article className="cut-100 img-sheen wow-up infra-big-card">
+                <Image
+                  src="/images/doctora/dra-hero-2.jpg"
+                  alt="Consultorio exclusivo Clínica Multiestética en Cayma"
+                  fill
+                  sizes="(min-width: 992px) 48vw, 100vw"
+                  className="object-cover"
+                />
+                <div className="infra-floating-box cut-50 absolute left-4 right-4 bottom-4 sm:left-6 sm:right-6 sm:bottom-6 p-5 flex items-center justify-between gap-4">
+                  <div>
+                    <h3 className="m-0 text-xl sm:text-2xl font-bold txt-ink">
+                      Clínica Multiestética · Cayma
+                    </h3>
+                    <p className="mt-1.5 mb-0 text-sm sm:text-base txt-body">
+                      Tecnología, diseño y privacidad en Urb. León XIII K-8,
+                      Arequipa.
+                    </p>
+                  </div>
+                  <a
+                    href="#contacto"
+                    aria-label="Agendar visita al consultorio"
+                    className="ref-circle-btn"
+                  >
+                    <ArrowUpRightSvg className="w-4 h-4" />
+                  </a>
+                </div>
+              </article>
+
+              <div className="space-y-6">
+                {HOME_INFRA_ROWS.map((row, idx) => (
+                  <article
+                    key={row.id}
+                    style={
+                      {
+                        "--wow-delay": `${idx * 200}ms`,
+                      } as React.CSSProperties
+                    }
+                    className={`wow-up flex items-center gap-4 ${idx > 0 ? "pt-6 infra-row-divider" : ""}`.trim()}
+                  >
+                    <div className="infra-thumb cut-36 img-sheen">
+                      <Image
+                        src={row.imageSrc}
+                        alt={row.imageAlt}
+                        fill
+                        sizes="160px"
+                        className="object-cover"
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="m-0 text-xl font-bold txt-white">
+                        {row.title}
+                      </h3>
+                      <p className="mt-1.5 mb-0 text-base txt-muted-light">
+                        {row.description}
+                      </p>
+                    </div>
+                    <a
+                      href={row.href}
+                      aria-label={row.actionAriaLabel}
+                      className="ref-circle-btn ref-circle-btn--gold"
+                    >
+                      <ArrowUpRightSvg className="w-4 h-4" />
+                    </a>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 5. BLOQUE UNIFICADO OSCURO DE 4 CONTADORES */}
+        <section
+          aria-label="Indicadores de trayectoria"
+          className="ref-counter-band"
+        >
+          <div className="ref-container">
+            <div className="counter-unified-box cut-100">
+              {HOME_COUNTERS.map((cnt, idx) => (
+                <div
+                  key={cnt.id}
+                  style={
+                    {
+                      "--wow-delay": `${Math.min(idx * 200, 600)}ms`,
+                    } as React.CSSProperties
+                  }
+                  className="counter-cell wow-up"
+                >
+                  <div className="counter-num">
+                    {counterValues[idx]}
+                    {cnt.suffix}
+                  </div>
+                  <h3 className="counter-label font-bold">{cnt.title}</h3>
+                  <p className="counter-desc text-sm sm:text-base leading-relaxed txt-muted-light">
+                    {cnt.description}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 6. NUESTRA IDENTIDAD CORPORATIVA + MEDALLÓN GIRATORIO */}
+        <section id="identidad" className="sec-white py-14 sm:py-20">
+          <div className="ref-container">
+            <div className="ref-two-col">
+              <div className="space-y-5">
+                <SplitTitle
+                  className="sec-title sec-title--ink"
+                  segments={[
+                    { text: "Nuestra Identidad " },
+                    { text: "Corporativa", className: "txt-sapphire" },
+                  ]}
+                />
+                <h3 className="m-0 text-xl font-bold txt-ink">
+                  Clínica Multiestética · Dra. Gabriela Delgado
+                </h3>
+                <p className="m-0 text-base leading-relaxed txt-body wow-up">
+                  Clínica Multiestética nació en Cayma, Arequipa, para brindar
+                  cirugía facial, maxilofacial, armonización y contorno corporal
+                  junto a especialistas acreditados.
+                </p>
+                <p className="m-0 text-base leading-relaxed txt-body wow-up">
+                  Más de 18 años de experiencia respaldan procedimientos
+                  seguros, resultados armónicos y calidez humana en cada etapa.
+                </p>
+                <div className="pt-2">
+                  <a href="#contacto" className="ref-btn wow-up">
+                    <span>Conocer La Clínica</span>
+                    <span className="ref-btn-circle" aria-hidden="true">
+                      <ArrowUpRightSvg />
+                    </span>
+                  </a>
+                </div>
+              </div>
+
+              <div className="mission-frame-wrap">
+                <div className="mission-photo cut-100 img-curtain img-sheen">
+                  <Image
+                    src="/images/doctora/dra-historia.jpg"
+                    alt="Dra. Gabriela Delgado en Clínica Multiestética"
+                    fill
+                    sizes="(min-width: 992px) 42vw, 90vw"
+                    className="object-cover object-top"
+                  />
+                </div>
+                <div
+                  aria-hidden="true"
+                  className="mission-medallion absolute left-0 bottom-0 w-36 h-36 sm:w-40 sm:h-40 rounded-full flex items-center justify-center"
+                >
+                  <svg
+                    className="w-28 h-28 medallion-spin"
+                    viewBox="0 0 120 120"
+                  >
+                    <defs>
+                      <path
+                        id="homeSealPath"
+                        d="M 60,60 m -42,0 a 42,42 0 1,1 84,0 a 42,42 0 1,1 -84,0"
+                      />
+                    </defs>
+                    <circle
+                      cx="60"
+                      cy="60"
+                      r="52"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeDasharray="3 3"
+                    />
+                    <text fontSize="9.2" fontWeight="800" fill="currentColor">
+                      <textPath href="#homeSealPath">
+                        EXCELENCIA MÉDICA · +18 AÑOS · AREQUIPA ·
+                      </textPath>
+                    </text>
+                    <path
+                      d="m60 40 5.2 10.6 11.7 1.7-8.5 8.2 2 11.6L60 66.6 49.6 72.1l2-11.6-8.5-8.2 11.7-1.7L60 40Z"
+                      fill="currentColor"
+                    />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 7. NUESTROS PILARES (4 TARJETAS CON ONDA ASCENDENTE) */}
+        <section className="sec-navy py-14 sm:py-20">
+          <div className="ref-container">
+            <div className="sec-intro-center mb-12">
+              <span className="sec-kicker sec-kicker--white wow-up">
+                Dra. Gabriela Delgado · Clínica Multiestética
+              </span>
+              <SplitTitle
+                className="sec-title sec-title--white"
+                segments={[{ text: "Nuestros Pilares" }]}
+              />
+            </div>
+
+            <div className="pillars-4col">
+              {HOME_PILLARS.map((pillar, idx) => (
+                <article
+                  key={pillar.id}
+                  tabIndex={0}
+                  data-pressed={
+                    pressedPillarId === pillar.id ? "true" : undefined
+                  }
+                  onClick={() =>
+                    setPressedPillarId((prev) =>
+                      prev === pillar.id ? null : pillar.id
+                    )
+                  }
+                  style={
+                    {
+                      "--wow-delay": `${Math.min(idx * 200, 600)}ms`,
+                    } as React.CSSProperties
+                  }
+                  className="pillar-box cut-50 wow-up"
+                >
+                  <div>
+                    <span className="pillar-icon-circle w-16 h-16 rounded-full inline-flex items-center justify-center mb-6">
+                      {renderPillarIcon(pillar.iconKind)}
+                    </span>
+                    <p className="pillar-p m-0 text-base leading-relaxed">
+                      {pillar.description}
+                    </p>
+                  </div>
+                  <div className="pillar-foot pt-5 mt-6">
+                    <h3 className="pillar-title m-0 text-xl font-bold">
+                      {pillar.title}
+                    </h3>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 8. RESULTADOS: NUESTRAS OBRAS DE ARTE FACIAL */}
+        <section id="resultados" className="sec-white py-14 sm:py-20">
+          <div className="ref-container">
+            <div className="sec-intro-center mb-12">
+              <span className="sec-kicker sec-kicker--sapphire wow-up">
+                Resultados en Arequipa
+              </span>
+              <SplitTitle
+                className="sec-title sec-title--ink"
+                segments={[
+                  { text: "Nuestras Obras " },
+                  { text: "De Arte Facial", className: "txt-sapphire" },
+                ]}
+              />
+            </div>
+
+            <div className="results-3col">
+              {HOME_CLINICAL_CASES.map((item, idx) => (
+                <article
+                  key={item.id}
+                  style={
+                    {
+                      "--wow-delay": `${Math.min(idx * 200, 600)}ms`,
+                    } as React.CSSProperties
+                  }
+                  className="wow-up space-y-3"
+                >
+                  <div className="cut-80 img-sheen case-card-media">
+                    <Image
+                      src={item.imageSrc}
+                      alt={item.imageAlt}
+                      fill
+                      sizes="(min-width: 1024px) 32vw, (min-width: 736px) 48vw, 100vw"
+                      className="object-cover"
+                    />
+                    <span className="case-card-badge absolute left-3 bottom-3 px-3 py-1.5 rounded text-sm font-bold">
+                      {item.badge}
+                    </span>
+                  </div>
+                  <a
+                    href="#contacto"
+                    onClick={() => pickService(item.servicePick)}
+                    className="min-h-12 inline-flex items-center gap-3 text-lg font-bold no-underline txt-ink"
+                  >
+                    <span>Ver Caso Clínico</span>
+                    <span className="case-link-circle w-8 h-8 rounded-full inline-flex items-center justify-center">
+                      <ArrowUpRightSvg />
+                    </span>
+                  </a>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 9A. ESCENA OSCURA DE TESTIMONIOS */}
+        <section id="testimonios" className="verse-section py-16 sm:py-20">
+          <div className="ref-container">
+            <div className="ref-two-col">
+              <div className="space-y-5">
+                <SplitTitle
+                  className="sec-title sec-title--white"
+                  segments={[{ text: "Testimonios De Nuestros Pacientes" }]}
+                />
+                <p
+                  id="verse-quote-text"
+                  style={{
+                    opacity: quoteFading ? 0 : 1,
+                    transform: quoteFading
+                      ? "translateY(0.5rem)"
+                      : "translateY(0)",
+                  }}
+                  className="verse-quote-fade m-0 text-base sm:text-lg leading-relaxed txt-white"
+                >
+                  {HOME_TESTIMONIAL_QUOTES[quoteIdx]}
+                </p>
+                <div className="flex flex-wrap items-center gap-3 pt-2">
+                  <a href="#contacto" className="ref-btn ref-btn--gold">
+                    <span>Evaluar Mi Caso</span>
+                    <span className="ref-btn-circle" aria-hidden="true">
+                      <ArrowUpRightSvg />
+                    </span>
+                  </a>
+                  <Button
+                    id="next-quote-btn"
+                    type="button"
+                    variant="ghost"
+                    onClick={handleNextQuote}
+                    className="next-quote-btn"
+                  >
+                    Siguiente testimonio
+                  </Button>
+                </div>
+              </div>
+
+              <div className="verse-portrait-frame cut-80 img-sheen">
+                <Image
+                  src="/images/quien-soy/peachy-armonizacion.jpg"
+                  alt="Retrato editorial de paciente en Clínica Multiestética"
+                  fill
+                  sizes="(min-width: 992px) 34vw, 85vw"
+                  className="object-cover object-top block select-none"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 9B. BANDA CTA CON FLECHA EN ESPIRAL Y BOTÓN BLANCO */}
+        <section
+          aria-label="Respaldo de especialistas"
+          className="sec-night py-12"
+        >
+          <div className="ref-container">
+            <div className="cta-strip-row">
+              <SplitTitle
+                className="sec-title sec-title--white cta-strip-title"
+                segments={[
+                  {
+                    text: "Descubre La Atención Integral Junto A Especialistas Acreditados En Arequipa",
+                  },
+                ]}
+              />
+
+              <div className="flex items-center gap-6">
+                <svg
+                  className="spiral-float hidden sm:block w-24 h-14 shrink-0 txt-gold"
+                  viewBox="0 0 120 64"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M8 38c18 18 42 14 46-4 3-12-10-16-14-5-4 12 18 28 66 4"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="m98 28 10 5-6 10"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+
+                <a
+                  href="#contacto"
+                  className="ref-btn ref-btn--white shrink-0"
+                >
+                  <span>Agendar Valoración</span>
+                  <span className="ref-btn-circle" aria-hidden="true">
+                    <ArrowUpRightSvg />
+                  </span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 10. TURISMO MÉDICO Y QUIRÚRGICO EN AREQUIPA */}
+        <section id="turismo" className="sec-white py-14 sm:py-20">
+          <div className="ref-container">
+            <div className="ref-two-col">
+              <div className="turismo-photo cut-100 img-curtain img-sheen">
+                <Image
+                  src="/images/quien-soy/peachy-maxilofacial.jpg"
+                  alt="Atención a pacientes viajeros en Arequipa"
+                  fill
+                  sizes="(min-width: 992px) 44vw, 92vw"
+                  className="object-cover"
+                />
+              </div>
+
+              <div className="space-y-5">
+                <div>
+                  <span className="sec-kicker sec-kicker--sapphire wow-up">
+                    Perú · Arequipa
+                  </span>
+                  <SplitTitle
+                    className="sec-title sec-title--ink"
+                    segments={[
+                      { text: "Turismo " },
+                      { text: "Médico Facial", className: "txt-sapphire" },
+                    ]}
                   />
                 </div>
 
-                <div className="z-10 md:col-span-4 md:-ml-12 md:mb-4">
-                  <blockquote className="cm-quote-bubble m-0">
-                    <p className="m-0 text-sm leading-relaxed text-primary-foreground">
-                      {dict.specialization.quote}
-                    </p>
-                    <footer className="mt-3 font-heading text-xs font-semibold text-primary-foreground">
-                      {dict.specialization.quoteAuthor}
-                    </footer>
-                  </blockquote>
-                </div>
-              </div>
-            </div>
+                <div className="space-y-3 pt-1">
+                  <div className="wow-up flex items-center gap-3.5">
+                    <span className="gold-soft-icon w-10 h-10 rounded-full inline-flex items-center justify-center shrink-0">
+                      <svg
+                        className="w-4 h-4"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        aria-hidden="true"
+                      >
+                        <rect x="3" y="4" width="18" height="18" rx="2" />
+                        <path d="M16 2v4" />
+                        <path d="M8 2v4" />
+                        <path d="M3 10h18" />
+                      </svg>
+                    </span>
+                    <span className="text-base font-semibold txt-ink">
+                      Fechas programadas previa coordinación
+                    </span>
+                  </div>
 
-            <div className="flex flex-col items-start lg:col-span-5">
-              <div className="flex flex-col">
-                <span className="cm-giant-stat">
-                  {dict.specialization.statNumber}
-                </span>
-                <span className="mt-2 font-heading text-base font-medium text-foreground">
-                  {dict.specialization.statCaption}
-                </span>
-              </div>
-
-              <p className="mt-6 mb-0 text-base leading-relaxed text-muted-foreground">
-                {dict.specialization.description}
-              </p>
-
-              <div className="mt-7">
-                <Button
-                  type="button"
-                  onClick={() => openWhatsAppModal()}
-                  className="cm-btn-cavadas"
-                >
-                  <span>{dict.specialization.ctaLabel}</span>
-                  <span className="cm-btn-cavadas-box" aria-hidden="true">
-                    <ArrowRightIcon className="cm-btn-cavadas-arrow" />
-                  </span>
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ─── APARTADO 3: SERVICIOS DE EXCELENCIA (CARRUSEL LIMPIO DE 4 TARJETAS) ─── */}
-      <section id="servicios" className="cm-section cm-section-bordered">
-        <div className="cm-container">
-          <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
-            <h2 className="m-0 text-3xl leading-tight tracking-tight text-foreground sm:text-4xl xl:text-[2.875rem]">
-              {dict.servicesSection.titleLead}
-              <span className="cm-accent-sapphire">
-                {dict.servicesSection.titleAccent}
-              </span>
-            </h2>
-
-            <p className="mt-3 mb-0 text-base text-muted-foreground">
-              {dict.servicesSection.subtitle}
-            </p>
-          </div>
-
-          <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {visibleServices.map((service) => (
-              <article key={service.slug} className="cm-service-card">
-                <div className="cm-service-media-row">
-                  <span className="cm-service-icon-box">
-                    {renderServiceIcon(service.iconKind)}
-                  </span>
-                  <span className="cm-service-photo-reveal" aria-hidden="true">
-                    <Image
-                      src={`/images/servicios/${service.slug}.jpg`}
-                      alt=""
-                      width={160}
-                      height={100}
-                      className="size-full object-cover"
-                    />
-                  </span>
+                  <div className="wow-up flex items-center gap-3.5">
+                    <span className="gold-soft-icon w-10 h-10 rounded-full inline-flex items-center justify-center shrink-0">
+                      <svg
+                        className="w-4 h-4"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        aria-hidden="true"
+                      >
+                        <path d="M12 20.5s6.5-5.6 6.5-10.5a6.5 6.5 0 1 0-13 0c0 4.9 6.5 10.5 6.5 10.5Z" />
+                        <circle cx="12" cy="10" r="2.5" />
+                      </svg>
+                    </span>
+                    <span className="text-base font-semibold txt-ink">
+                      Ubicación exclusiva en Urb. León XIII K-8, Cayma
+                    </span>
+                  </div>
                 </div>
 
-                <h3 className="cm-service-title">
-                  <Link
-                    href={`/servicios#${service.slug}`}
-                    className="cm-service-title-link"
-                  >
-                    {service.title}
-                  </Link>
-                </h3>
-
-                <p className="mt-3 mb-0 text-sm leading-relaxed text-muted-foreground">
-                  {service.summary}
+                <p className="m-0 text-base leading-relaxed txt-body wow-up">
+                  Recibimos en Cayma, Arequipa, a pacientes de Cusco, Puno,
+                  Tacna, Moquegua, Lima y el extranjero. Planificamos cada
+                  cirugía o armonización según tus tiempos y días de estadía.
+                </p>
+                <p className="m-0 text-base leading-relaxed txt-body wow-up">
+                  Accede a seguimiento personalizado, total discreción y
+                  valoración bilingüe en español e inglés.
                 </p>
 
-                <div className="mt-auto pt-2">
-                  <div className="cm-service-divider" />
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={() => openWhatsAppModal(service.title)}
-                    className="cm-service-action"
-                  >
-                    <span>{dict.servicesSection.cardActionLabel}</span>
-                    <ArrowRightIcon className="cm-service-action-arrow" />
-                  </Button>
+                <div className="pt-2">
+                  <a href="#contacto" className="ref-btn wow-up">
+                    <span>Asegura Tu Evaluación</span>
+                    <span className="ref-btn-circle" aria-hidden="true">
+                      <ArrowUpRightSvg />
+                    </span>
+                  </a>
                 </div>
-              </article>
-            ))}
+              </div>
+            </div>
           </div>
+        </section>
 
-          <div className="mt-9 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-2">
-              <Button
-                type="button"
-                size="icon"
-                aria-label={dict.servicesSection.prevLabel}
-                onClick={() =>
-                  setServicePage(
-                    (prev) => (prev - 1 + totalServicePages) % totalServicePages
-                  )
-                }
-                className="cm-carousel-circle-btn"
-              >
-                <ChevronLeftIcon className="size-5" />
-              </Button>
+        {/* 11. BANNER PARALLAX DE VIDEO CON BOTÓN PLAY CENTRAL */}
+        <section
+          ref={parallaxSectionRef}
+          aria-label="Presentación en video de la clínica"
+          className="relative h-72 sm:h-96 flex items-center justify-center overflow-clip"
+        >
+          <div
+            ref={parallaxImgWrapRef}
+            className="absolute inset-0 will-change-transform"
+          >
+            <Image
+              src="/images/especialidades/esp-cirugia-corporal.jpg"
+              alt="Práctica quirúrgica y estética en Clínica Multiestética"
+              fill
+              sizes="100vw"
+              className="object-cover"
+            />
+          </div>
+          <div className="parallax-banner-veil absolute inset-0" />
+          <Button
+            id="banner-play-btn"
+            type="button"
+            variant="ghost"
+            aria-label="Reproducir presentación de cambio facial"
+            onClick={() => {
+              document
+                .getElementById("inicio")
+                ?.scrollIntoView({ behavior: "smooth" });
+              if (heroVideoRef.current) {
+                heroVideoRef.current.currentTime = 0.05;
+                heroVideoRef.current.play().catch(() => {});
+              }
+            }}
+            className="play-ripple-btn"
+          >
+            <svg
+              className="w-7 h-7 fill-current"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path d="M7 5.5v13l10-6.5-10-6.5Z" />
+            </svg>
+          </Button>
+        </section>
 
-              <div className="flex items-center gap-1">
-                {Array.from({ length: totalServicePages }).map((_, idx) => (
-                  <Button
-                    key={`svc-dot-${idx}`}
-                    type="button"
-                    variant="ghost"
-                    aria-current={safeServicePage === idx ? "true" : undefined}
-                    aria-label={`${dict.servicesSection.pageDotPrefix} ${idx + 1} / ${totalServicePages}`}
-                    data-active={safeServicePage === idx ? "true" : "false"}
-                    onClick={() => setServicePage(idx)}
-                    className="cm-dot-btn"
+        {/* 12. MAPA INTERACTIVO MINIMALISTA GOOGLE MAPS + FAQS MINIMALISTAS + EVALUACIÓN */}
+        <section id="ubicacion" className="sec-white py-16">
+          <div className="ref-container">
+            <div className="mb-16 space-y-8">
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+                <div className="space-y-2">
+                  <SplitTitle
+                    className="sec-title sec-title--ink"
+                    segments={[
+                      { text: "Nuestra ", className: "txt-body" },
+                      { text: "Ubicación" },
+                    ]}
+                  />
+                  <p className="m-0 text-base font-medium txt-body wow-up">
+                    Clínica Multiestética · Urb. León XIII K-8, Cayma, Arequipa
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <div
+                    role="tablist"
+                    aria-label="Vista de Google Maps"
+                    className="map-seg-control"
                   >
-                    <span className="cm-dot-indicator" />
-                  </Button>
-                ))}
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      role="tab"
+                      aria-selected={mapMode === "street"}
+                      onClick={() => handleMapModeChange("street")}
+                      className="map-seg-btn"
+                    >
+                      Mapa
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      role="tab"
+                      aria-selected={mapMode === "sat"}
+                      onClick={() => handleMapModeChange("sat")}
+                      className="map-seg-btn"
+                    >
+                      Satélite
+                    </Button>
+                  </div>
+
+                  <a
+                    href="https://www.google.com/maps/dir/?api=1&destination=-16.39118,-71.54727"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="ref-btn"
+                  >
+                    <span>Cómo Llegar</span>
+                    <span className="ref-btn-circle" aria-hidden="true">
+                      <ArrowUpRightSvg />
+                    </span>
+                  </a>
+                </div>
               </div>
 
-              <Button
-                type="button"
-                size="icon"
-                aria-label={dict.servicesSection.nextLabel}
-                onClick={() =>
-                  setServicePage((prev) => (prev + 1) % totalServicePages)
-                }
-                className="cm-carousel-circle-btn"
-              >
-                <ChevronRightIcon className="size-5" />
-              </Button>
-            </div>
-
-            <Button
-              asChild
-              variant="outline"
-              className="cm-btn-outline-clean h-11 rounded-full px-6 text-sm"
-            >
-              <Link href="/servicios">
-                <span>{dict.servicesSection.viewAllLabel}</span>
-                <ArrowRightIcon className="icon-cap" />
-              </Link>
-            </Button>
-          </div>
-        </div>
-      </section>
-
-      {/* ─── APARTADO 4: HISTORIA PERSONAL DE LA DRA. GABRIELA DELGADO ─── */}
-      <section id="quien-soy" className="cm-section cm-section-bordered">
-        <div className="cm-container">
-          <div className="cm-story-shell">
-            <div className="grid grid-cols-1 lg:grid-cols-12">
-              <div className="p-4 sm:p-6 lg:col-span-5 lg:p-0">
-                <GreyPlaceholder
-                  src={dict.storySection.imageSrc}
-                  sizes="(max-width: 1024px) 100vw, 42vw"
-                  imgClassName="object-top"
-                  aspectClassName="aspect-[4/5] lg:h-full lg:aspect-auto"
-                  className="lg:rounded-none lg:border-0"
-                  title={dict.storySection.portraitTitle}
+              <div className="clinic-map-minimal cut-100 wow-up">
+                <iframe
+                  id="clinic-gmap-iframe"
+                  style={{ opacity: mapFading ? 0.45 : 1 }}
+                  className="clinic-gmap-frame"
+                  title="Mapa interactivo de Google Maps de Clínica Multiestética en Urb. León XIII K-8, Cayma, Arequipa"
+                  src={gmapEmbedSrc}
+                  loading="lazy"
+                  allowFullScreen
+                  referrerPolicy="no-referrer-when-downgrade"
                 />
               </div>
-
-              <div className="flex flex-col justify-between p-6 sm:p-10 lg:col-span-7 lg:p-12">
-                <div>
-                  <h2 className="m-0 text-3xl leading-tight tracking-tight text-foreground sm:text-4xl xl:text-[2.875rem]">
-                    {dict.storySection.titleLead}
-                    <span className="cm-accent-sapphire">
-                      {dict.storySection.titleAccent}
-                    </span>
-                  </h2>
-
-                  <p className="mt-3 mb-0 font-heading text-base font-medium text-foreground">
-                    {dict.storySection.openingMotto}
-                  </p>
-
-                  <div className="mt-5 flex flex-col gap-3.5 text-base leading-relaxed text-muted-foreground">
-                    {dict.storySection.paragraphs.map((paragraph) => (
-                      <p key={paragraph.slice(0, 24)} className="m-0">
-                        {paragraph}
-                      </p>
-                    ))}
-                  </div>
-
-                  <blockquote className="cm-home-story-quote mt-7 mb-0 rounded-2xl p-5">
-                    <p className="m-0 font-heading text-base font-medium leading-relaxed">
-                      {dict.storySection.personalQuote}
-                    </p>
-                    <footer className="cm-home-story-quote-author mt-2 text-xs">
-                      {dict.storySection.quoteSignature}
-                    </footer>
-                  </blockquote>
-                </div>
-
-                <div className="mt-8 flex flex-col justify-between gap-6 border-t border-border pt-7 sm:flex-row sm:items-center">
-                  <Button
-                    type="button"
-                    onClick={() => openWhatsAppModal()}
-                    className="cm-btn-cavadas self-start"
-                  >
-                    <span>{dict.storySection.ctaLabel}</span>
-                    <span className="cm-btn-cavadas-box" aria-hidden="true">
-                      <ArrowRightIcon className="cm-btn-cavadas-arrow" />
-                    </span>
-                  </Button>
-
-                  <dl className="m-0 flex flex-wrap items-center gap-8">
-                    {dict.storySection.counters.map((counter) => (
-                      <div key={counter.label} className="flex flex-col">
-                        <dt className="order-2 mt-1 text-xs text-muted-foreground">
-                          {counter.label}
-                        </dt>
-                        <dd className="cm-story-counter order-1 m-0">
-                          {counter.value}
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ─── APARTADO 5: ¿POR QUÉ LA DRA. GABRIELA DELGADO? ─── */}
-      <section id="por-que-dra-gabriela" className="cm-section cm-section-bordered">
-        <div className="cm-container">
-          <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
-            <div className="flex flex-col justify-between lg:col-span-4 lg:min-h-72">
-              <p className="m-0 font-heading text-base font-medium text-muted-foreground">
-                {dict.whySection.sectionLabel}
-              </p>
-
-              <div className="mt-10 hidden lg:block">
-                <HarmonyNodesWatermark className="cm-why-watermark size-44" />
-              </div>
             </div>
 
-            <div className="lg:col-span-8">
-              <h2 className="m-0 text-3xl leading-tight tracking-tight text-foreground sm:text-4xl xl:text-[2.875rem]">
-                {dict.whySection.titleLead}
-                <span className="cm-accent-sapphire">
-                  {dict.whySection.titleAccent}
-                </span>
-              </h2>
+            <div id="faqs" className="ref-two-col pt-12 faqs-top-border">
+              <div className="space-y-6">
+                <SplitTitle
+                  className="sec-title sec-title--ink sec-title--faq"
+                  segments={[
+                    { text: "Consultas ", className: "txt-body" },
+                    { text: "Frecuentes" },
+                  ]}
+                />
 
-              <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-10">
-                {dict.whySection.items.map((item) => (
-                  <div
-                    key={item.id}
-                    className="flex flex-col items-start gap-4 sm:flex-row"
-                  >
-                    <span className="cm-why-icon-wrap">
-                      {renderWhyIcon(item.iconKind)}
-                    </span>
-                    <div>
-                      <h3 className="m-0 text-xl leading-snug text-foreground">
-                        {item.title}
-                      </h3>
-                      <p className="mt-2 mb-0 text-sm leading-relaxed text-muted-foreground">
-                        {item.description}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ─── APARTADO 6: ¿QUÉ PIENSAN NUESTROS PACIENTES? (6 RESEÑAS MOVIÉNDOSE A LA DERECHA) ─── */}
-      <section id="testimonios" className="cm-section cm-section-bordered">
-        <div className="cm-container">
-          <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
-            <h2 className="m-0 text-3xl leading-tight tracking-tight text-foreground sm:text-4xl xl:text-[2.875rem]">
-              {dict.reviewsSection.title}
-            </h2>
-
-            <p className="mt-3 mb-0 text-base text-muted-foreground">
-              {dict.reviewsSection.subtitle}
-            </p>
-          </div>
-
-          <div className="cm-reviews-marquee mt-10">
-            <div className="cm-reviews-track">
-              {dict.reviewsSection.reviews.map((rev) => (
-                <article key={rev.id} className="cm-review-card">
-                  <div className="cm-review-avatar-wrap">
-                    <GreyPlaceholder
-                      src={rev.avatarSrc}
-                      sizes="96px"
-                      circle
-                      aspectClassName="aspect-square"
-                      className="size-24"
-                      title={rev.avatarPlaceholder}
-                    />
-                    <span className="cm-review-verified-badge" aria-hidden="true">
-                      <StarSolidIcon className="size-3.5" />
-                    </span>
-                  </div>
-
-                  <p className="mt-5 mb-0 text-sm leading-relaxed text-muted-foreground">
-                    {rev.quote}
-                  </p>
-
-                  <div className="mt-auto pt-5">
-                    <h3 className="m-0 text-base text-foreground">
-                      {rev.patientLabel}
-                    </h3>
-                    <p className="mt-0.5 mb-2.5 text-xs text-muted-foreground">
-                      {rev.procedureName}
-                    </p>
-                    <div
-                      role="img"
-                      aria-label={dict.reviewsSection.starAriaLabel}
-                      className="flex items-center justify-center gap-1"
-                    >
-                      {[1, 2, 3, 4, 5].map((star) => (
-                        <StarSolidIcon key={star} className="cm-gold-star size-4" />
-                      ))}
-                    </div>
-                  </div>
-                </article>
-              ))}
-
-              {dict.reviewsSection.reviews.map((rev) => (
-                <article
-                  key={`${rev.id}-clone`}
-                  aria-hidden="true"
-                  className="cm-review-card"
+                <div
+                  role="region"
+                  aria-label="Consultas frecuentes"
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape" && openFaqId) {
+                      const prevId = openFaqId;
+                      setOpenFaqId(null);
+                      document.getElementById(`faq-btn-${prevId}`)?.focus();
+                    }
+                  }}
+                  className="min-faq-list space-y-2"
                 >
-                  <div className="cm-review-avatar-wrap">
-                    <GreyPlaceholder
-                      src={rev.avatarSrc}
-                      sizes="96px"
-                      circle
-                      aspectClassName="aspect-square"
-                      className="size-24"
-                      title={rev.avatarPlaceholder}
-                    />
-                    <span className="cm-review-verified-badge">
-                      <StarSolidIcon className="size-3.5" />
-                    </span>
-                  </div>
-
-                  <p className="mt-5 mb-0 text-sm leading-relaxed text-muted-foreground">
-                    {rev.quote}
-                  </p>
-
-                  <div className="mt-auto pt-5">
-                    <p className="m-0 font-heading text-base font-medium text-foreground">
-                      {rev.patientLabel}
-                    </p>
-                    <p className="mt-0.5 mb-2.5 text-xs text-muted-foreground">
-                      {rev.procedureName}
-                    </p>
-                    <div className="flex items-center justify-center gap-1">
-                      {[1, 2, 3, 4, 5].map((star) => (
-                        <StarSolidIcon key={star} className="cm-gold-star size-4" />
-                      ))}
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-
-          <div className="mt-8 flex justify-center">
-            <Button
-              asChild
-              variant="outline"
-              className="cm-btn-outline-clean h-11 rounded-full px-6 text-sm no-underline"
-            >
-              <Link href="/testimonios">
-                <span>{dict.reviewsSection.viewCasesLabel}</span>
-                <ArrowRightIcon className="icon-cap" />
-              </Link>
-            </Button>
-          </div>
-        </div>
-      </section>
-
-      {/* ─── APARTADO 7: PREGUNTAS FRECUENTES SOBRE CIRUGÍA FACIAL EN AREQUIPA (SEO + GEO) ─── */}
-      <section
-        id="preguntas-frecuentes"
-        className="cm-section cm-section-bordered"
-      >
-        <div className="cm-container">
-          <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
-            <h2 className="m-0 text-3xl leading-tight tracking-tight text-foreground sm:text-4xl xl:text-[2.875rem]">
-              {dict.faqSection.titleLead}
-              <span className="cm-accent-sapphire">
-                {dict.faqSection.titleAccent}
-              </span>
-            </h2>
-
-            <p className="mt-3 mb-0 text-base text-muted-foreground">
-              {dict.faqSection.subtitle}
-            </p>
-          </div>
-
-          <div className="mx-auto mt-10 max-w-3xl">
-            <Accordion className="flex flex-col gap-3">
-              {dict.faqSection.items.map((faq) => (
-                <AccordionItem
-                  key={faq.id}
-                  value={faq.id}
-                  className="cm-faq-card"
-                >
-                  <AccordionTrigger className="px-5 py-4 text-left font-heading text-base font-medium text-foreground hover:no-underline">
-                    {faq.question}
-                  </AccordionTrigger>
-                  <AccordionContent className="px-5 pb-4 text-sm leading-relaxed text-muted-foreground">
-                    {faq.answer}
-                  </AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
-          </div>
-        </div>
-      </section>
-
-      {/* ─── APARTADO 7: RESERVA DE CITAS WEB (MINIMALISTA Y LIMPIO) ─── */}
-      <section id="reserva-cita" className="cm-section cm-section-bordered">
-        <div className="cm-container">
-          <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-14">
-            <div className="lg:col-span-5">
-              <h2 className="m-0 text-3xl leading-tight tracking-tight text-foreground sm:text-4xl">
-                {dict.bookingSection.titleLead}
-                <span className="cm-accent-sapphire">
-                  {dict.bookingSection.titleAccent}
-                </span>
-              </h2>
-
-              <p className="mt-3 mb-0 text-base leading-relaxed text-muted-foreground">
-                {dict.bookingSection.subtitle}
-              </p>
-
-              <dl className="mt-8 flex flex-col gap-5">
-                <div className="flex items-start gap-3.5">
-                  <span className="cm-contact-icon-circle mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full">
-                    <MapPinIcon className="size-5" />
-                  </span>
-                  <div>
-                    <dt className="text-xs text-muted-foreground">
-                      {dict.bookingSection.addressLabel}
-                    </dt>
-                    <dd className="m-0 mt-0.5 font-heading text-base font-medium text-foreground">
-                      {dict.bookingSection.addressValue}
-                    </dd>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3.5">
-                  <span className="cm-contact-icon-circle mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full">
-                    <WhatsAppIcon className="size-5" />
-                  </span>
-                  <div>
-                    <dt className="text-xs text-muted-foreground">
-                      {dict.bookingSection.whatsappLabel}
-                    </dt>
-                    <dd className="m-0 mt-0.5 font-heading text-base font-medium text-foreground">
-                      <a
-                        href={buildWhatsAppUrl(
-                          "Buen día, me gustaría recibir información sobre la consulta de la Dra. Gabriela Delgado."
-                        )}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="cm-inline-link no-underline hover:underline"
+                  {HOME_PROTOTYPE_FAQS.map((faq, idx) => {
+                    const isOpen = openFaqId === faq.id;
+                    const btnId = `faq-btn-${faq.id}`;
+                    const panId = `faq-pan-${faq.id}`;
+                    return (
+                      <div
+                        key={faq.id}
+                        data-open={isOpen ? "true" : "false"}
+                        style={
+                          {
+                            "--wow-delay": `${Math.min(idx * 70, 280)}ms`,
+                          } as React.CSSProperties
+                        }
+                        className="min-faq-item wow-up"
                       >
-                        {SITE_CONFIG.whatsappDisplay}
-                      </a>
-                    </dd>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3.5">
-                  <span className="cm-contact-icon-circle mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full">
-                    <CalendarCheckIcon className="size-5" />
-                  </span>
-                  <div>
-                    <dt className="text-xs text-muted-foreground">
-                      {dict.bookingSection.modalityInfoLabel}
-                    </dt>
-                    <dd className="m-0 mt-0.5 font-heading text-base font-medium text-foreground">
-                      {dict.bookingSection.modalityInfoValue}
-                    </dd>
-                  </div>
-                </div>
-              </dl>
-            </div>
-
-            <div className="lg:col-span-7">
-              <div className="cm-booking-card">
-                <h3 className="m-0 text-2xl text-foreground">
-                  {dict.bookingSection.formTitle}
-                </h3>
-
-                <form
-                  onSubmit={handleBookingSubmit}
-                  className="mt-6 flex flex-col gap-4"
-                >
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div className="flex flex-col gap-1.5">
-                      <Label
-                        htmlFor="booking-name"
-                        className="font-sans text-xs font-medium normal-case tracking-normal text-foreground"
-                      >
-                        {dict.bookingSection.nameLabel}
-                      </Label>
-                      <Input
-                        id="booking-name"
-                        type="text"
-                        required
-                        value={patientName}
-                        onChange={(e) => {
-                          setPatientName(e.target.value);
-                          setBookingConfirmed(false);
-                        }}
-                        placeholder={dict.bookingSection.namePlaceholder}
-                        className="h-11 rounded-xl border border-border bg-background"
-                      />
-                    </div>
-
-                    <div className="flex flex-col gap-1.5">
-                      <Label
-                        htmlFor="booking-phone"
-                        className="font-sans text-xs font-medium normal-case tracking-normal text-foreground"
-                      >
-                        {dict.bookingSection.phoneLabel}
-                      </Label>
-                      <Input
-                        id="booking-phone"
-                        type="tel"
-                        required
-                        value={patientPhone}
-                        onChange={(e) => {
-                          setPatientPhone(e.target.value);
-                          setBookingConfirmed(false);
-                        }}
-                        placeholder={dict.bookingSection.phonePlaceholder}
-                        className="h-11 rounded-xl border border-border bg-background"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div className="flex flex-col gap-1.5">
-                      <Label
-                        htmlFor="booking-email"
-                        className="font-sans text-xs font-medium normal-case tracking-normal text-foreground"
-                      >
-                        {dict.bookingSection.emailLabel}
-                      </Label>
-                      <Input
-                        id="booking-email"
-                        type="email"
-                        required
-                        value={patientEmail}
-                        onChange={(e) => {
-                          setPatientEmail(e.target.value);
-                          setBookingConfirmed(false);
-                        }}
-                        placeholder={dict.bookingSection.emailPlaceholder}
-                        className="h-11 rounded-xl border border-border bg-background"
-                      />
-                    </div>
-
-                    <div className="flex flex-col gap-1.5">
-                      <Label
-                        htmlFor="booking-procedure"
-                        className="font-sans text-xs font-medium normal-case tracking-normal text-foreground"
-                      >
-                        {dict.bookingSection.procedureLabel}
-                      </Label>
-                      <Input
-                        id="booking-procedure"
-                        type="text"
-                        list="cm-procedures-datalist"
-                        required
-                        value={selectedProcedure}
-                        onChange={(e) => {
-                          setSelectedProcedure(e.target.value);
-                          setBookingConfirmed(false);
-                        }}
-                        placeholder={dict.bookingSection.procedurePlaceholder}
-                        className="h-11 rounded-xl border border-border bg-background"
-                      />
-                    </div>
-                  </div>
-
-                  <Label
-                    htmlFor="booking-privacy"
-                    className="flex min-h-11 cursor-pointer items-center gap-3 font-sans text-xs font-normal normal-case tracking-normal text-muted-foreground"
-                  >
-                    <Checkbox
-                      id="booking-privacy"
-                      checked={privacyAccepted}
-                      onCheckedChange={(val) => {
-                        const checked = Boolean(val);
-                        setPrivacyAccepted(checked);
-                        if (checked) setPrivacyError(false);
-                      }}
-                    />
-                    <span>{dict.bookingSection.privacyLabel}</span>
-                  </Label>
-
-                  {privacyError && (
-                    <p role="alert" className="m-0 text-xs text-destructive">
-                      {dict.bookingSection.privacyError}
-                    </p>
-                  )}
-
-                  <Button
-                    type="submit"
-                    className="cm-btn-gold h-12 w-full rounded-xl text-base"
-                  >
-                    <span>{dict.bookingSection.submitBtn}</span>
-                    <ArrowRightIcon className="icon-cap" />
-                  </Button>
-
-                  {bookingConfirmed && (
-                    <div role="status" className="cm-success-banner mt-1">
-                      <p className="m-0 font-heading text-base font-medium text-foreground">
-                        {dict.bookingSection.successTitle}
-                      </p>
-                      <p className="mt-1 mb-3 text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                        {dict.bookingSection.successBody}
-                      </p>
-                      <Button
-                        asChild
-                        className="cm-btn-whatsapp h-11 rounded-xl px-5 text-sm"
-                      >
-                        <a
-                          href={buildWhatsAppUrl(buildBookingWhatsAppMessage())}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                        <Button
+                          id={btnId}
+                          type="button"
+                          variant="ghost"
+                          aria-expanded={isOpen}
+                          aria-controls={panId}
+                          onClick={() =>
+                            setOpenFaqId((prev) =>
+                              prev === faq.id ? null : faq.id
+                            )
+                          }
+                          className="min-faq-trigger"
                         >
-                          <WhatsAppIcon className="size-4" />
-                          <span>{dict.bookingSection.whatsappConfirmBtn}</span>
-                        </a>
-                      </Button>
+                          <span>{faq.question}</span>
+                          <svg
+                            className="min-faq-plus"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            aria-hidden="true"
+                          >
+                            <path d="M12 5v14" />
+                            <path d="M5 12h14" />
+                          </svg>
+                        </Button>
+                        <div
+                          id={panId}
+                          role="region"
+                          aria-labelledby={btnId}
+                          inert={!isOpen}
+                          className="min-faq-panel"
+                        >
+                          <div className="min-faq-inner">
+                            <p className="m-0 px-4 pb-4 text-base leading-relaxed txt-body">
+                              {faq.answer}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div
+                id="contacto"
+                className="sec-navy cut-100 p-6 sm:p-8 space-y-4 wow-up"
+              >
+                <h3 className="m-0 text-2xl sm:text-3xl font-extrabold uppercase txt-white">
+                  Agenda Tu Evaluación
+                </h3>
+                <p className="m-0 text-sm sm:text-base txt-muted-light">
+                  Urb. León XIII K-8, Cayma, Arequipa · WhatsApp directo +51 960
+                  928 384
+                </p>
+                <form
+                  id="booking-form"
+                  onSubmit={handleBookingSubmit}
+                  className="space-y-4"
+                >
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="in-name" className="ref-form-label">
+                        Nombre completo
+                      </Label>
+                      <Input
+                        id="in-name"
+                        type="text"
+                        value={formName}
+                        onChange={(e) => setFormName(e.target.value)}
+                        placeholder="Ej. Valeria Paredes"
+                        className="ref-form-input"
+                      />
                     </div>
+                    <div>
+                      <Label htmlFor="in-phone" className="ref-form-label">
+                        WhatsApp o teléfono
+                      </Label>
+                      <Input
+                        id="in-phone"
+                        type="tel"
+                        value={formPhone}
+                        onChange={(e) => setFormPhone(e.target.value)}
+                        placeholder="Ej. +51 960 928 384"
+                        className="ref-form-input"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <Label htmlFor="in-proc" className="ref-form-label">
+                      Servicio de interés
+                    </Label>
+                    <Select
+                      id="in-proc"
+                      value={selectedService}
+                      onChange={(e) => setSelectedService(e.target.value)}
+                      className="ref-form-input"
+                    >
+                      <optgroup label="Cirugía Maxilofacial y Armonización Facial">
+                        {FACIAL_DROPDOWN_SERVICES.map((svc) => (
+                          <option key={svc} value={svc}>
+                            {svc}
+                          </option>
+                        ))}
+                      </optgroup>
+                      <optgroup label="Cirugía Estética Corporal">
+                        {BODY_DROPDOWN_SERVICES.map((svc) => (
+                          <option key={svc} value={svc}>
+                            {svc}
+                          </option>
+                        ))}
+                      </optgroup>
+                    </Select>
+                  </div>
+                  <div className="pt-1">
+                    <Button
+                      type="submit"
+                      variant="ghost"
+                      className="ref-btn ref-btn--gold"
+                    >
+                      <span>Enviar Por WhatsApp</span>
+                      <span className="ref-btn-circle" aria-hidden="true">
+                        <ArrowUpRightSvg />
+                      </span>
+                    </Button>
+                  </div>
+                  {formStatus && (
+                    <p
+                      id="form-status"
+                      role="status"
+                      className="m-0 text-xs font-semibold txt-white"
+                    >
+                      {formStatus}
+                    </p>
                   )}
                 </form>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </main>
 
-      {/* ─── APARTADO 9: UBICACIÓN EN CAYMA, AREQUIPA CON GOOGLE MAPS ─── */}
-      <section id="ubicacion" className="cm-section cm-section-bordered">
-        <div className="cm-container">
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14">
-            <div className="lg:col-span-5">
-              <h2 className="m-0 text-3xl leading-tight tracking-tight text-foreground sm:text-4xl">
-                {dict.locationSection.titleLead}
-                <span className="cm-accent-sapphire">
-                  {dict.locationSection.titleAccent}
+      {/* 13. FOOTER DE 4 COLUMNAS CON MENÚ Y SERVICIOS EN SEMINEGRITA SIN PUNTOS */}
+      <footer className="ref-main-footer">
+        <div className="ref-container">
+          <div className="ref-footer-grid">
+            <div className="ref-footer-brand-col">
+              <a
+                href="#inicio"
+                className="inline-flex flex-col items-center gap-3 text-center no-underline txt-white"
+              >
+                <Image
+                  src="/brand/isotipo-dra-gabriela-blanco-dorado.png"
+                  alt="Emblema Dra. Gabriela Delgado Clínica Multiestética"
+                  width={96}
+                  height={96}
+                  className="w-24 h-24 object-contain select-none"
+                />
+                <span className="w-full flex flex-col items-center gap-1 text-center">
+                  <span className="w-full text-center text-xl font-bold leading-tight txt-white">
+                    DRA. GABRIELA DELGADO
+                  </span>
+                  <span className="w-full text-center text-sm font-medium uppercase txt-muted-light">
+                    Clínica Multiestética
+                  </span>
                 </span>
-              </h2>
+              </a>
 
-              <p className="mt-3 mb-0 text-base leading-relaxed text-muted-foreground">
-                {dict.locationSection.subtitle}
-              </p>
-
-              <dl className="mt-7 flex flex-col gap-5">
-                <div className="flex items-start gap-3.5">
-                  <span className="cm-contact-icon-circle mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full">
-                    <MapPinIcon className="size-5" />
-                  </span>
-                  <div>
-                    <dt className="text-xs text-muted-foreground">
-                      {dict.locationSection.addressLabel}
-                    </dt>
-                    <dd className="m-0 mt-0.5 font-heading text-base font-medium text-foreground">
-                      {dict.locationSection.addressValue}
-                    </dd>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3.5">
-                  <span className="cm-contact-icon-circle mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full">
-                    <GlobeTrainingIcon className="size-5" />
-                  </span>
-                  <div>
-                    <dt className="text-xs text-muted-foreground">
-                      {dict.locationSection.coverageLabel}
-                    </dt>
-                    <dd className="m-0 mt-0.5 text-sm leading-relaxed text-muted-foreground">
-                      {dict.locationSection.coverageValue}
-                    </dd>
-                  </div>
-                </div>
-              </dl>
-
-              <div className="mt-8">
-                <Button asChild className="cm-btn-cavadas">
+              <ul
+                aria-label="Redes sociales"
+                className="m-0 mt-7 p-0 list-none flex items-center gap-2"
+              >
+                <li>
                   <a
-                    href={SITE_CONFIG.address.googleMapsUrl}
+                    href="https://www.facebook.com"
                     target="_blank"
                     rel="noopener noreferrer"
+                    aria-label="Facebook Dra. Gabriela Delgado"
+                    className="ref-social-btn"
                   >
-                    <span>{dict.locationSection.directionsCta}</span>
-                    <span className="cm-btn-cavadas-box" aria-hidden="true">
-                      <ArrowRightIcon className="cm-btn-cavadas-arrow" />
-                    </span>
+                    <svg
+                      className="w-6 h-6 fill-current"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      <path d="M13.5 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.6 1.6-1.6h1.7V3c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H7.3v3.2h2.8V21h3.4Z" />
+                    </svg>
                   </a>
-                </Button>
-              </div>
+                </li>
+                <li>
+                  <a
+                    href="https://www.instagram.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Instagram Dra. Gabriela Delgado"
+                    className="ref-social-btn"
+                  >
+                    <svg
+                      className="w-6 h-6"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      aria-hidden="true"
+                    >
+                      <rect x="3" y="3" width="18" height="18" rx="5" />
+                      <circle cx="12" cy="12" r="4" />
+                      <circle
+                        cx="17.5"
+                        cy="6.5"
+                        r="1"
+                        fill="currentColor"
+                        stroke="none"
+                      />
+                    </svg>
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://www.tiktok.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="TikTok Dra. Gabriela Delgado"
+                    className="ref-social-btn"
+                  >
+                    <svg
+                      className="w-6 h-6 fill-current"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      <path d="M16.6 5.8A4.3 4.3 0 0 1 15.2 3h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.5V9.7a5.8 5.8 0 1 0 5 5.7V9.1a7.4 7.4 0 0 0 4.3 1.4V7.4c-1.1 0-2.2-.6-3-1.6Z" />
+                    </svg>
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://www.linkedin.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="LinkedIn Dra. Gabriela Delgado"
+                    className="ref-social-btn"
+                  >
+                    <svg
+                      className="w-6 h-6 fill-current"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      <path d="M6.9 8.5a2 2 0 1 1 0-4 2 2 0 0 1 0 4ZM5.2 10h3.4v10H5.2V10Zm5.5 0h3.2v1.4h.1c.5-.9 1.6-1.7 3.3-1.7 3.5 0 4.2 2.3 4.2 5.3V20h-3.4v-4.4c0-1.1 0-2.4-1.5-2.4s-1.7 1.2-1.7 2.3V20h-3.4V10Z" />
+                    </svg>
+                  </a>
+                </li>
+              </ul>
             </div>
 
-            <div className="lg:col-span-7">
-              <div className="cm-map-card">
-                <iframe
-                  src={SITE_CONFIG.address.googleMapsEmbedUrl}
-                  title={dict.locationSection.mapIframeTitle}
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  className="cm-map-iframe"
-                />
-              </div>
+            <div>
+              <h3 className="ref-footer-heading font-bold">Menú</h3>
+              <ul className="m-0 p-0 list-none space-y-1">
+                {HOME_FOOTER_MENU.map((item) => (
+                  <li key={item.label}>
+                    <a
+                      href={item.href}
+                      className={`ref-footer-link ${item.label === "FAQs" ? "min-w-11" : ""}`.trim()}
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="ref-footer-heading font-bold">Servicios</h3>
+              <ul className="m-0 p-0 list-none space-y-1">
+                {HOME_FOOTER_SERVICES.map((svc) => (
+                  <li key={svc.label}>
+                    <a
+                      href="#especialidades"
+                      onClick={() => pickService(svc.servicePick)}
+                      className="ref-footer-link"
+                    >
+                      {svc.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="ref-footer-heading font-bold">Contáctanos</h3>
+              <ul className="m-0 p-0 list-none space-y-6 text-base txt-white">
+                <li className="flex items-start gap-4">
+                  <svg
+                    className="w-6 h-6 mt-0.5 shrink-0 txt-white"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    aria-hidden="true"
+                  >
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.63 2.62a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.46-1.2a2 2 0 0 1 2.11-.45c.84.3 1.72.51 2.62.63A2 2 0 0 1 22 16.92z" />
+                  </svg>
+                  <span className="leading-relaxed">
+                    {SITE_CONFIG.whatsappDisplay}
+                  </span>
+                </li>
+                <li className="flex items-start gap-4">
+                  <svg
+                    className="w-6 h-6 mt-0.5 shrink-0 txt-white"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    aria-hidden="true"
+                  >
+                    <rect x="2" y="4" width="20" height="16" rx="2" />
+                    <path d="m22 7-10 7L2 7" />
+                  </svg>
+                  <span className="leading-relaxed break-all">
+                    {SITE_CONFIG.contactEmail}
+                  </span>
+                </li>
+                <li className="flex items-start gap-4">
+                  <svg
+                    className="w-6 h-6 mt-0.5 shrink-0 txt-white"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 20.5s6.5-5.6 6.5-10.5a6.5 6.5 0 1 0-13 0c0 4.9 6.5 10.5 6.5 10.5Z" />
+                    <circle cx="12" cy="10" r="2.5" />
+                  </svg>
+                  <span className="leading-relaxed">
+                    Urb. León XIII K-8, Cayma - Arequipa, Perú
+                  </span>
+                </li>
+              </ul>
             </div>
           </div>
+
+          <div className="ref-footer-copy">
+            <p className="m-0">
+              Copyright 2026 Dra. Gabriela Delgado · Clínica Multiestética.
+              Todos los derechos reservados.
+            </p>
+          </div>
         </div>
-      </section>
-    </main>
+      </footer>
+
+      {/* BARRA RÁPIDA INFERIOR MÓVIL DE 4 ÍCONOS */}
+      <nav aria-label="Barra rápida móvil" className="ref-bottom-nav">
+        <a
+          href="#resultados"
+          className="min-h-12 flex flex-col items-center justify-center gap-1 text-xs font-semibold uppercase no-underline txt-white"
+        >
+          <svg
+            className="w-5 h-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            aria-hidden="true"
+          >
+            <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+            <circle cx="12" cy="13" r="3" />
+          </svg>
+          <span>GALERÍA</span>
+        </a>
+        <a
+          href="#contacto"
+          className="min-h-12 flex flex-col items-center justify-center gap-1 text-xs font-semibold uppercase no-underline txt-white"
+        >
+          <svg
+            className="w-5 h-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            aria-hidden="true"
+          >
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.63 2.62a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.46-1.2a2 2 0 0 1 2.11-.45c.84.3 1.72.51 2.62.63A2 2 0 0 1 22 16.92z" />
+          </svg>
+          <span>LLAMAR</span>
+        </a>
+        <a
+          href="#contacto"
+          className="min-h-12 flex flex-col items-center justify-center gap-1 text-xs font-semibold uppercase no-underline txt-white"
+        >
+          <svg
+            className="w-5 h-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            aria-hidden="true"
+          >
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <path d="M16 2v4" />
+            <path d="M8 2v4" />
+            <path d="M3 10h18" />
+            <path d="m9 16 2 2 4-4" />
+          </svg>
+          <span>CRONOGRAMA</span>
+        </a>
+        <a
+          href="#contacto"
+          className="min-h-12 flex flex-col items-center justify-center gap-1 text-xs font-semibold uppercase no-underline txt-white"
+        >
+          <svg
+            className="w-5 h-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            aria-hidden="true"
+          >
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          </svg>
+          <span>CONTÁCTANOS</span>
+        </a>
+      </nav>
+
+      {/* BOTÓN FLOTANTE DE WHATSAPP */}
+      <a
+        id="wa-float-btn"
+        href={directWaFloatUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Contactar por WhatsApp (+51 960 928 384)"
+        className="ref-wa-floating"
+      >
+        <svg
+          className="w-7 h-7 sm:w-8 sm:h-8"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          aria-hidden="true"
+        >
+          <path d="M3.6 20.4 5.05 15.85A8.45 8.45 0 1 1 8.55 19.1L3.6 20.4Z" />
+          <path
+            d="M9.5 8.5c.3 2 2.2 3.9 4.2 4.2l1.3-1c.3-.2.7-.2 1 0l1.5.8c.4.2.5.7.3 1.1-.5 1-1.6 1.5-2.7 1.3-3.6-.7-6.6-3.7-7.3-7.3-.2-1.1.3-2.2 1.3-2.7.4-.2.9-.1 1.1.3l.8 1.5c.2.3.2.7 0 1l-.5.8Z"
+            fill="currentColor"
+            stroke="none"
+          />
+        </svg>
+      </a>
+
+      <div
+        ref={cursorDotRef}
+        id="magic-cursor-dot"
+        className="magic-cursor-dot"
+        aria-hidden="true"
+      />
+    </div>
   );
 }

@@ -1,6 +1,6 @@
 import { HomeView } from "@/components/home/home-view";
+import { HOME_PROTOTYPE_FAQS } from "@/components/home/home-data";
 import { CLINIC_SERVICES, SITE_CONFIG } from "@/config/site";
-import { HOME_CONTENT } from "@/data/home-content";
 
 export default async function HomePage() {
   "use cache";
@@ -83,8 +83,8 @@ export default async function HomePage() {
       },
       {
         "@type": "FAQPage",
-        "@id": `${SITE_CONFIG.url}/#faq`,
-        mainEntity: HOME_CONTENT.es.faqSection.items.map((faq) => ({
+        "@id": `${SITE_CONFIG.url}/#faqs`,
+        mainEntity: HOME_PROTOTYPE_FAQS.map((faq) => ({
           "@type": "Question",
           name: faq.question,
           acceptedAnswer: {

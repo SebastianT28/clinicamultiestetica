@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { BrandLogo } from "@/components/layout/brand-logo";
 import { buildWhatsAppUrl, SITE_CONFIG } from "@/config/site";
@@ -8,11 +9,16 @@ import { HOME_CONTENT } from "@/data/home-content";
 import { useAppInteraction } from "@/lib/i18n-context";
 
 export function SiteFooter() {
+  const pathname = usePathname();
   const { locale, openWhatsAppModal } = useAppInteraction();
   const dict = HOME_CONTENT[locale];
   const directContactWaUrl = buildWhatsAppUrl(
     "Buen día, me gustaría comunicarme con el consultorio de la Dra. Gabriela Delgado."
   );
+
+  if (pathname === "/") {
+    return null;
+  }
 
   return (
     <footer className="cm-footer">

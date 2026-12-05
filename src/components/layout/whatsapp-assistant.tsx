@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -18,6 +19,7 @@ import { HOME_CONTENT } from "@/data/home-content";
 import { useAppInteraction } from "@/lib/i18n-context";
 
 export function WhatsAppAssistant() {
+  const pathname = usePathname();
   const {
     locale,
     waModalOpen,
@@ -67,6 +69,10 @@ export function WhatsAppAssistant() {
     window.open(url, "_blank", "noopener,noreferrer");
     setWaModalOpen(false);
   };
+
+  if (pathname === "/") {
+    return null;
+  }
 
   return (
     <>

@@ -59,6 +59,10 @@ export function SiteHeader() {
     },
   ];
 
+  if (pathname === "/") {
+    return null;
+  }
+
   return (
     <header
       id="site-header"

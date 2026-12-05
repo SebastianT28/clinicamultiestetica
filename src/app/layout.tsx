@@ -10,7 +10,7 @@ import { WhatsAppAssistant } from "@/components/layout/whatsapp-assistant";
 const outfit = Outfit({
   variable: "--font-outfit",
   subsets: ["latin"],
-  weight: ["500", "600"],
+  weight: ["500", "600", "700", "800"],
   display: "swap",
   preload: true,
 });
@@ -18,7 +18,7 @@ const outfit = Outfit({
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: ["400", "500", "600", "700", "800"],
   display: "swap",
   preload: true,
 });

@@ -18,7 +18,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        source: "/(images|brand)/:path*",
+        source: "/(images|brand|videos)/:path*",
         headers: [
           {
             key: "Cache-Control",
