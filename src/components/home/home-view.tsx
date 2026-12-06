@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { MobileSmartDock } from "@/components/layout/mobile-smart-dock";
 import { SiteHeader } from "@/components/layout/site-header";
 import { getServiceHrefByName } from "@/components/services/services-data";
 import { Button } from "@/components/ui/button";
@@ -500,9 +501,6 @@ export function HomeView() {
     mapMode === "sat"
       ? `https://maps.google.com/maps?q=${GMAP_BASE_QUERY}&t=k&z=18&hl=es&ie=UTF8&iwloc=&output=embed`
       : `https://maps.google.com/maps?q=${GMAP_BASE_QUERY}&t=&z=17&hl=es&ie=UTF8&iwloc=&output=embed`;
-
-  const directWaFloatUrl =
-    "https://wa.me/51960928384?text=Hola%20Dra.%20Gabriela%20Delgado,%20deseo%20agendar%20una%20evaluaci%C3%B3n";
 
   return (
     <div
@@ -1820,104 +1818,8 @@ export function HomeView() {
         </div>
       </footer>
 
-      {/* BARRA RÁPIDA INFERIOR MÓVIL DE 4 ÍCONOS */}
-      <nav aria-label="Barra rápida móvil" className="ref-bottom-nav">
-        <a
-          href="#resultados"
-          className="min-h-12 flex flex-col items-center justify-center gap-1 text-xs font-semibold uppercase no-underline txt-white"
-        >
-          <svg
-            className="w-5 h-5"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.9"
-            aria-hidden="true"
-          >
-            <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
-            <circle cx="12" cy="13" r="3" />
-          </svg>
-          <span>GALERÍA</span>
-        </a>
-        <a
-          href="#contacto"
-          className="min-h-12 flex flex-col items-center justify-center gap-1 text-xs font-semibold uppercase no-underline txt-white"
-        >
-          <svg
-            className="w-5 h-5"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.9"
-            aria-hidden="true"
-          >
-            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.63 2.62a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.46-1.2a2 2 0 0 1 2.11-.45c.84.3 1.72.51 2.62.63A2 2 0 0 1 22 16.92z" />
-          </svg>
-          <span>LLAMAR</span>
-        </a>
-        <a
-          href="#contacto"
-          className="min-h-12 flex flex-col items-center justify-center gap-1 text-xs font-semibold uppercase no-underline txt-white"
-        >
-          <svg
-            className="w-5 h-5"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.9"
-            aria-hidden="true"
-          >
-            <rect x="3" y="4" width="18" height="18" rx="2" />
-            <path d="M16 2v4" />
-            <path d="M8 2v4" />
-            <path d="M3 10h18" />
-            <path d="m9 16 2 2 4-4" />
-          </svg>
-          <span>CRONOGRAMA</span>
-        </a>
-        <a
-          href="#contacto"
-          className="min-h-12 flex flex-col items-center justify-center gap-1 text-xs font-semibold uppercase no-underline txt-white"
-        >
-          <svg
-            className="w-5 h-5"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.9"
-            aria-hidden="true"
-          >
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-          </svg>
-          <span>CONTÁCTANOS</span>
-        </a>
-      </nav>
-
-      {/* BOTÓN FLOTANTE DE WHATSAPP */}
-      <a
-        id="wa-float-btn"
-        href={directWaFloatUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Contactar por WhatsApp (+51 960 928 384)"
-        className="ref-wa-floating"
-      >
-        <svg
-          className="w-7 h-7 sm:w-8 sm:h-8"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          aria-hidden="true"
-        >
-          <path d="M3.6 20.4 5.05 15.85A8.45 8.45 0 1 1 8.55 19.1L3.6 20.4Z" />
-          <path
-            d="M9.5 8.5c.3 2 2.2 3.9 4.2 4.2l1.3-1c.3-.2.7-.2 1 0l1.5.8c.4.2.5.7.3 1.1-.5 1-1.6 1.5-2.7 1.3-3.6-.7-6.6-3.7-7.3-7.3-.2-1.1.3-2.2 1.3-2.7.4-.2.9-.1 1.1.3l.8 1.5c.2.3.2.7 0 1l-.5.8Z"
-            fill="currentColor"
-            stroke="none"
-          />
-        </svg>
-      </a>
+      {/* DOCK MÓVIL INTELIGENTE + WHATSAPP FLOTANTE EN ESCRITORIO */}
+      <MobileSmartDock activeSection="home" bookingFormHref="#contacto" />
 
       <div
         ref={cursorDotRef}

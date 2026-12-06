@@ -10,6 +10,7 @@ import React, {
 import Image from "next/image";
 import Link from "next/link";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
+import { MobileSmartDock } from "@/components/layout/mobile-smart-dock";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SERVICE_CATALOGS } from "@/components/services/services-data";
 import { Button } from "@/components/ui/button";
@@ -177,10 +178,6 @@ export function PortfolioView() {
 
   const modalWaHref = buildWhatsAppUrl(
     `Buen día Dra. Gabriela, vi el caso clínico de ${activeCase.modalTitle} en su Portafolio y me gustaría consultar una evaluación personalizada.`
-  );
-
-  const floatingWaHref = buildWhatsAppUrl(
-    "Buen día Dra. Gabriela, vi su Portafolio de casos clínicos y deseo agendar una evaluación."
   );
 
   return (
@@ -755,97 +752,11 @@ export function PortfolioView() {
         </div>
       </footer>
 
-      {/* Barra rápida inferior móvil */}
-      <nav aria-label="Barra rápida móvil" className="ref-bottom-nav">
-        <a
-          href="#catalogo-casos"
-          className="min-h-12 flex flex-col items-center justify-center gap-1 text-xs font-semibold uppercase no-underline txt-white"
-        >
-          <svg
-            className="size-5"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.9"
-            aria-hidden="true"
-          >
-            <rect x="3" y="3" width="7" height="7" rx="1" />
-            <rect x="14" y="3" width="7" height="7" rx="1" />
-            <rect x="3" y="14" width="7" height="7" rx="1" />
-            <rect x="14" y="14" width="7" height="7" rx="1" />
-          </svg>
-          <span>Casos</span>
-        </a>
-        <Link
-          href={SERVICE_CATALOGS.facial.href}
-          className="min-h-12 flex flex-col items-center justify-center gap-1 text-xs font-semibold uppercase no-underline txt-white"
-        >
-          <svg
-            className="size-5"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.9"
-            aria-hidden="true"
-          >
-            <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6L12 2z" />
-          </svg>
-          <span>Servicios</span>
-        </Link>
-        <a
-          href={floatingWaHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="min-h-12 flex flex-col items-center justify-center gap-1 text-xs font-semibold uppercase no-underline txt-white"
-        >
-          <svg
-            className="size-5"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.9"
-            aria-hidden="true"
-          >
-            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.63 2.62a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.46-1.2a2 2 0 0 1 2.11-.45c.84.3 1.72.51 2.62.63A2 2 0 0 1 22 16.92z" />
-          </svg>
-          <span>WhatsApp</span>
-        </a>
-        <a
-          href="#evaluacion"
-          className="min-h-12 flex flex-col items-center justify-center gap-1 text-xs font-semibold uppercase no-underline txt-gold"
-        >
-          <svg
-            className="size-5"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.9"
-            aria-hidden="true"
-          >
-            <rect x="3" y="4" width="18" height="18" rx="2" />
-            <path d="M16 2v4M8 2v4M3 10h18" />
-          </svg>
-          <span>Agendar</span>
-        </a>
-      </nav>
-
-      {/* Botón flotante WhatsApp */}
-      <a
-        id="wa-float-btn"
-        href={floatingWaHref}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Escribir por WhatsApp a Clínica Multiestética"
-        className="ref-wa-floating"
-      >
-        <svg
-          className="size-7 fill-current"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-        >
-          <path d="M20.52 3.48A11.82 11.82 0 0 0 12.07 0C5.53 0 .21 5.32.21 11.86c0 2.09.55 4.13 1.59 5.93L0 24l6.37-1.67a11.83 11.83 0 0 0 5.7 1.45h.01c6.54 0 11.86-5.32 11.86-11.86 0-3.17-1.23-6.15-3.42-8.44ZM12.08 21.78h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.78.99 1.01-3.68-.24-.38a9.86 9.86 0 0 1-1.51-5.26c0-5.46 4.44-9.9 9.91-9.9 2.64 0 5.13 1.03 7 2.9a9.84 9.84 0 0 1 2.9 7.01c0 5.46-4.44 9.91-9.89 9.91Zm5.43-7.42c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35Z" />
-        </svg>
-      </a>
+      <MobileSmartDock
+        activeSection="portafolio"
+        bookingFormHref="#evaluacion"
+        forceHidden={modalOpen}
+      />
 
       {/* Bloque 4: Modal inmersivo "Estudio Anatómico del Caso" */}
       <Dialog

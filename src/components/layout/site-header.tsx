@@ -10,7 +10,12 @@ import {
   SERVICE_CATALOGS,
   type ServiceCatalogId,
 } from "@/components/services/services-data";
+import { buildWhatsAppUrl } from "@/config/site";
 import "./site-header.css";
+
+const HEADER_WHATSAPP_URL = buildWhatsAppUrl(
+  "Buen día, deseo agendar una cita con la Dra. Gabriela Delgado."
+);
 
 export type ActiveHeaderItem =
   | "servicios"
@@ -33,7 +38,6 @@ export function SiteHeader({
   activeCatalogId,
   activeServiceSlug,
   isHome = false,
-  ctaHref = "/contactanos#formulario-contacto",
 }: SiteHeaderProps) {
   const navSubWrapRef = useRef<HTMLDivElement | null>(null);
   const navSubBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -390,39 +394,27 @@ export function SiteHeader({
               )}
             </div>
 
-            {ctaHref.startsWith("/") ? (
-              <Link id="hdr-cta-btn" href={ctaHref} className="site-header-cta">
-                <span className="uppercase">Agendar Cita</span>
-                <span className="site-cta-circle" aria-hidden="true">
-                  <svg
-                    className="size-3.5"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                  >
-                    <path d="M7 17 17 7" />
-                    <path d="M8 7h9v9" />
-                  </svg>
-                </span>
-              </Link>
-            ) : (
-              <a id="hdr-cta-btn" href={ctaHref} className="site-header-cta">
-                <span className="uppercase">Agendar Cita</span>
-                <span className="site-cta-circle" aria-hidden="true">
-                  <svg
-                    className="size-3.5"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                  >
-                    <path d="M7 17 17 7" />
-                    <path d="M8 7h9v9" />
-                  </svg>
-                </span>
-              </a>
-            )}
+            <a
+              id="hdr-cta-btn"
+              href={HEADER_WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="site-header-cta"
+            >
+              <span className="uppercase">Agendar Cita</span>
+              <span className="site-cta-circle" aria-hidden="true">
+                <svg
+                  className="size-3.5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                >
+                  <path d="M7 17 17 7" />
+                  <path d="M8 7h9v9" />
+                </svg>
+              </span>
+            </a>
           </nav>
 
           <Button

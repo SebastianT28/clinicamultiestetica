@@ -1,0 +1,545 @@
+/* ==========================================================================
+   MOBILE SMART DOCK + DRAGGABLE BOTTOM SHEETS (CLÍNICA MULTIESTÉTICA)
+   Visible en móvil (< 768px) como cápsula flotante unificada; en >= 768px
+   mantiene únicamente el botón flotante contextual de WhatsApp.
+   ========================================================================== */
+
+.msd-dock {
+  --msd-surface: oklch(0.158 0.054 262 / 0.94);
+  --msd-wa-bg: oklch(0.495 0.148 152);
+  --msd-wa-bg-hover: oklch(0.455 0.142 152);
+  --msd-dock-shadow:
+    0 0 0 0.0625rem var(--cm-navy-line),
+    0 0.75rem 1.75rem -0.375rem oklch(0.12 0.04 262 / 0.45);
+
+  position: fixed;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  z-index: 80;
+  max-width: 28rem;
+  margin-inline: auto;
+  padding: 0.25rem;
+  border-radius: 624.9375rem;
+  background-color: var(--msd-surface);
+  backdrop-filter: blur(1rem) saturate(140%);
+  -webkit-backdrop-filter: blur(1rem) saturate(140%);
+  box-shadow: var(--msd-dock-shadow);
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    transform 260ms cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 200ms ease-out;
+}
+
+.msd-dock[data-dock-hidden="true"] {
+  opacity: 0;
+  transform: translate3d(0, calc(100% + 1.5rem), 0);
+  pointer-events: none;
+}
+
+.msd-dock .msd-dock-item {
+  position: relative;
+  flex: 1 1 0%;
+  min-width: 3rem;
+  min-height: 3rem;
+  height: auto;
+  padding: 0.25rem 0.5rem;
+  border-radius: 624.9375rem;
+  background-color: transparent;
+  box-shadow: none;
+  color: var(--cm-navy-muted-text);
+  font-family: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: 0;
+  text-decoration: none;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.msd-dock .msd-dock-item[data-active="true"] {
+  background-color: var(--cm-nav-pill-active);
+  color: var(--cm-gold);
+  font-weight: 600;
+}
+
+.msd-dock-icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex-shrink: 0;
+}
+
+.msd-dock-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  white-space: nowrap;
+}
+
+.msd-active-dot {
+  width: 0.25rem;
+  height: 0.25rem;
+  border-radius: 624.9375rem;
+  background-color: var(--cm-gold);
+  flex-shrink: 0;
+}
+
+.msd-dock .msd-dock-cta {
+  flex: 0 0 auto;
+  min-width: 6.75rem;
+  min-height: 3rem;
+  padding-inline: 1rem;
+  padding-block: 0.5rem;
+  border-radius: 624.9375rem;
+  font-family: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: 0;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.msd-dock .msd-dock-cta-wa {
+  background-color: var(--msd-wa-bg);
+  color: var(--cm-white);
+}
+
+.msd-dock .msd-dock-cta-gold {
+  background-color: var(--cm-gold);
+  color: var(--cm-ink-on-gold);
+}
+
+.msd-dock .msd-dock-item:focus-visible,
+.msd-dock .msd-dock-cta:focus-visible {
+  outline: 0.125rem solid var(--cm-gold);
+  outline-offset: 0.125rem;
+}
+
+/* Botón flotante de WhatsApp: oculto en móvil (< 768px) porque vive en la cápsula */
+.msd-wa-desktop {
+  display: none;
+}
+
+/* Espacio inferior de seguridad en el footer móvil para no tapar enlaces finales */
+@media (max-width: 767.98px) {
+  .ref-main-footer .ref-footer-copy {
+    padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (min-width: 768px) {
+  .msd-dock {
+    display: none;
+  }
+
+  .msd-wa-desktop {
+    --msd-wa-float-bg: oklch(0.515 0.152 152);
+    --msd-wa-float-shadow:
+      0 0 0 0.125rem var(--cm-whatsapp-ring),
+      0 0.75rem 1.75rem -0.375rem oklch(0.12 0.04 262 / 0.38);
+
+    position: fixed;
+    right: 1.5rem;
+    bottom: 1.5rem;
+    z-index: 80;
+    width: 3.75rem;
+    height: 3.75rem;
+    border-radius: 624.9375rem;
+    background-color: var(--msd-wa-float-bg);
+    color: var(--cm-white);
+    box-shadow: var(--msd-wa-float-shadow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: background-color 180ms ease-out;
+  }
+
+  .msd-wa-desktop:focus-visible {
+    outline: 0.125rem solid var(--cm-gold);
+    outline-offset: 0.1875rem;
+  }
+}
+
+/* ==========================================================================
+   LÁMINAS INFERIORES DESLIZABLES (BOTTOM SHEETS)
+   ========================================================================== */
+.msd-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background-color: oklch(0.12 0.03 262 / 0.42);
+  backdrop-filter: blur(0.125rem);
+  -webkit-backdrop-filter: blur(0.125rem);
+  opacity: 1;
+  transition: opacity 220ms ease-out;
+}
+
+.msd-sheet-backdrop[data-starting-style],
+.msd-sheet-backdrop[data-ending-style] {
+  opacity: 0;
+}
+
+.msd-sheet-popup {
+  --msd-sheet-shadow:
+    0 0 0 0.0625rem oklch(0.18 0.03 260 / 0.08),
+    0 -0.75rem 2rem -0.5rem oklch(0.12 0.04 262 / 0.28);
+
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 96;
+  max-width: 32rem;
+  max-height: min(82dvh, 42rem);
+  margin-inline: auto;
+  border-radius: 1rem 1rem 0 0;
+  background-color: var(--background);
+  color: var(--foreground);
+  box-shadow: var(--msd-sheet-shadow);
+  padding-inline: 1rem;
+  padding-top: 0.25rem;
+  padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+  outline: none;
+  transform: translate3d(0, 0, 0);
+  transition: transform 320ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.msd-sheet-popup[data-starting-style],
+.msd-sheet-popup[data-ending-style] {
+  transform: translate3d(0, 100%, 0);
+}
+
+.msd-sheet-drag-zone {
+  touch-action: none;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.msd-sheet-popup .msd-sheet-handle-btn {
+  width: 100%;
+  min-height: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border-radius: 0.75rem;
+  background-color: transparent;
+  box-shadow: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+}
+
+.msd-sheet-handle-pill {
+  width: 2.25rem;
+  height: 0.3125rem;
+  border-radius: 624.9375rem;
+  background-color: var(--cm-grey-border);
+}
+
+.msd-sheet-header {
+  padding-bottom: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.msd-sheet-title {
+  margin: 0;
+  font-family: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--cm-ink-black);
+}
+
+.msd-sheet-desc {
+  margin: 0;
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+}
+
+/* Selector segmentado de categorías dentro de la lámina de Servicios */
+.msd-cat-tabs {
+  padding: 0.25rem;
+  margin-bottom: 0.75rem;
+  border-radius: 0.75rem;
+  background-color: var(--muted);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+
+.msd-sheet-popup .msd-cat-tab {
+  min-height: 2.75rem;
+  height: auto;
+  padding-inline: 0.5rem;
+  padding-block: 0.5rem;
+  border-radius: 0.5625rem;
+  background-color: transparent;
+  box-shadow: none;
+  color: var(--muted-foreground);
+  font-family: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0;
+  white-space: normal;
+  text-align: center;
+}
+
+.msd-sheet-popup .msd-cat-tab[aria-pressed="true"] {
+  background-color: var(--cm-cavadas-navy);
+  color: var(--cm-white);
+}
+
+/* Lista desplazable de procedimientos */
+.msd-sheet-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+  padding-block: 0.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.msd-sheet-scroll::-webkit-scrollbar {
+  width: 0.25rem;
+}
+
+.msd-sheet-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.msd-sheet-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--border);
+  border-radius: 624.9375rem;
+}
+
+.msd-sheet-scroll[data-fade-bottom="true"][data-fade-top="false"] {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    black calc(100% - 1.25rem),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    black calc(100% - 1.25rem),
+    transparent 100%
+  );
+}
+
+.msd-sheet-scroll[data-fade-top="true"][data-fade-bottom="false"] {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 1.25rem
+  );
+  mask-image: linear-gradient(to bottom, transparent 0%, black 1.25rem);
+}
+
+.msd-sheet-scroll[data-fade-top="true"][data-fade-bottom="true"] {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 1.25rem,
+    black calc(100% - 1.25rem),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 1.25rem,
+    black calc(100% - 1.25rem),
+    transparent 100%
+  );
+}
+
+.msd-svc-row {
+  min-height: 3rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background-color: var(--muted);
+  color: var(--cm-ink-black);
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.3;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.msd-svc-row[data-current="true"] {
+  background-color: var(--cm-gold-surface);
+  color: var(--cm-ink-black);
+  font-weight: 600;
+}
+
+.msd-svc-row-label {
+  display: block;
+}
+
+.msd-svc-row-trail {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.msd-svc-current-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 624.9375rem;
+  background-color: var(--cm-gold-icon);
+  flex-shrink: 0;
+}
+
+.msd-svc-chevron {
+  width: 1rem;
+  height: 1rem;
+  color: var(--muted-foreground);
+  flex-shrink: 0;
+}
+
+.msd-sheet-footer-actions {
+  position: relative;
+  z-index: 2;
+  background-color: var(--background);
+  padding-top: 1rem;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* Tarjeta resumen de Sede y botones de acción rápida */
+.msd-sede-card {
+  padding: 1rem;
+  border-radius: 0.875rem;
+  background-color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.msd-sede-card-title {
+  margin: 0;
+  font-family: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--cm-ink-black);
+}
+
+.msd-sede-card-meta {
+  margin: 0;
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+}
+
+.msd-action-btn {
+  width: 100%;
+  min-height: 3rem;
+  padding-inline: 1rem;
+  padding-block: 0.75rem;
+  border-radius: 0.75rem;
+  font-family: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.msd-action-navy {
+  background-color: var(--cm-cavadas-navy);
+  color: var(--cm-white);
+}
+
+.msd-action-soft {
+  background-color: var(--cm-gold-surface);
+  color: var(--cm-ink-black);
+}
+
+.msd-svc-row:focus-visible,
+.msd-action-btn:focus-visible,
+.msd-sheet-popup .msd-cat-tab:focus-visible {
+  outline: 0.125rem solid var(--cm-sapphire);
+  outline-offset: 0.125rem;
+}
+
+.msd-sheet-popup .msd-sheet-handle-btn:focus-visible {
+  outline: 0.125rem solid var(--cm-sapphire);
+  outline-offset: -0.125rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .msd-dock .msd-dock-item:not([data-active="true"]):hover {
+    background-color: var(--cm-nav-pill-active);
+    color: var(--cm-white);
+  }
+
+  .msd-dock .msd-dock-cta-wa:hover,
+  .msd-wa-desktop:hover {
+    background-color: var(--msd-wa-bg-hover, oklch(0.455 0.142 152));
+  }
+
+  .msd-dock .msd-dock-cta-gold:hover {
+    background-color: var(--cm-gold-hover);
+  }
+
+  .msd-svc-row:not([data-current="true"]):hover {
+    background-color: var(--cm-grey-box);
+  }
+
+  .msd-action-navy:hover {
+    background-color: var(--cm-sapphire);
+  }
+
+  .msd-action-soft:hover {
+    background-color: var(--cm-champagne-header);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .msd-dock,
+  .msd-sheet-backdrop,
+  .msd-sheet-popup,
+  .msd-wa-desktop {
+    transition: none;
+  }
+}

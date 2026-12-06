@@ -63,6 +63,7 @@ export function ServiceDetailView({ service }: ServiceDetailViewProps) {
     <ServicesShell
       activeCatalogId={service.catalog}
       activeServiceSlug={service.slug}
+      activeServiceName={service.name}
     >
       {/* 1. CABECERA DE SUBPÁGINA CON MIGAS DE PAN CLICABLES AL CATÁLOGO */}
       <section aria-label={service.name} className="ref-page-header">

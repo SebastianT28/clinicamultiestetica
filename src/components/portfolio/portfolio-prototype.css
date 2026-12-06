@@ -1089,47 +1089,6 @@
   color: var(--c-white);
 }
 
-.portfolio-ref-root .ref-bottom-nav {
-  position: sticky;
-  bottom: 0;
-  z-index: 70;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  background-color: var(--c-navy);
-  padding-block: 0.5rem;
-}
-
-.portfolio-ref-root .ref-wa-floating {
-  position: fixed;
-  right: 1rem;
-  bottom: 4.75rem;
-  z-index: 80;
-  width: 3.375rem;
-  height: 3.375rem;
-  border-radius: 624.9375rem;
-  background-color: var(--c-wa);
-  color: var(--c-white);
-  border: 0.125rem solid var(--c-white-rim);
-  box-shadow: var(--c-shadow-overlay);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-}
-
-@media (min-width: 768px) {
-  .portfolio-ref-root .ref-bottom-nav {
-    display: none;
-  }
-
-  .portfolio-ref-root .ref-wa-floating {
-    right: 1.5rem;
-    bottom: 1.5rem;
-    width: 3.75rem;
-    height: 3.75rem;
-  }
-}
-
 @media (hover: hover) and (pointer: fine) {
   .portfolio-modal-root .modal-nav-btn:hover {
     background-color: var(--c-glass-hover);
