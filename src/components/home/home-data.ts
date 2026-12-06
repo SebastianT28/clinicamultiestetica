@@ -69,7 +69,7 @@ export const BODY_DROPDOWN_SERVICES: readonly string[] = [
 ];
 
 export const HOME_NAV_LINKS: readonly { href: string; label: string }[] = [
-  { href: "#home-about", label: "¿Quién soy?" },
+  { href: "/quien-soy", label: "¿Quién soy?" },
   { href: "#resultados", label: "Portafolio" },
   { href: "#faqs", label: "FAQs" },
   { href: "#contacto", label: "Contáctanos" },
@@ -307,7 +307,7 @@ export const HOME_PROTOTYPE_FAQS: readonly HomeFaqEntry[] = [
 
 export const HOME_FOOTER_MENU: readonly { href: string; label: string }[] = [
   { href: "#especialidades", label: "Servicios" },
-  { href: "#home-about", label: "¿Quién soy?" },
+  { href: "/quien-soy", label: "¿Quién soy?" },
   { href: "#resultados", label: "Portafolio" },
   { href: "#faqs", label: "FAQs" },
   { href: "#contacto", label: "Contáctanos" },

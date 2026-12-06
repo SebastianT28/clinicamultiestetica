@@ -775,11 +775,21 @@ export function HomeView() {
                   </div>
                 </div>
 
-                {HOME_NAV_LINKS.map((item) => (
-                  <a key={item.href} href={item.href} className="nav-top-link">
-                    {item.label}
-                  </a>
-                ))}
+                {HOME_NAV_LINKS.map((item) =>
+                  item.href.startsWith("/") ? (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className="nav-top-link"
+                    >
+                      {item.label}
+                    </Link>
+                  ) : (
+                    <a key={item.href} href={item.href} className="nav-top-link">
+                      {item.label}
+                    </a>
+                  )
+                )}
               </div>
 
               <a
@@ -908,16 +918,27 @@ export function HomeView() {
               </div>
             </div>
 
-            {HOME_NAV_LINKS.map((item, idx) => (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className={`mob-nav-link ${idx === HOME_NAV_LINKS.length - 1 ? "font-semibold" : ""}`.trim()}
-              >
-                {item.label}
-              </a>
-            ))}
+            {HOME_NAV_LINKS.map((item, idx) =>
+              item.href.startsWith("/") ? (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`mob-nav-link ${idx === HOME_NAV_LINKS.length - 1 ? "font-semibold" : ""}`.trim()}
+                >
+                  {item.label}
+                </Link>
+              ) : (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`mob-nav-link ${idx === HOME_NAV_LINKS.length - 1 ? "font-semibold" : ""}`.trim()}
+                >
+                  {item.label}
+                </a>
+              )
+            )}
           </div>
         </div>
       </header>
@@ -2130,12 +2151,21 @@ export function HomeView() {
               <ul className="m-0 p-0 list-none space-y-1">
                 {HOME_FOOTER_MENU.map((item) => (
                   <li key={item.label}>
-                    <a
-                      href={item.href}
-                      className={`ref-footer-link ${item.label === "FAQs" ? "min-w-11" : ""}`.trim()}
-                    >
-                      {item.label}
-                    </a>
+                    {item.href.startsWith("/") ? (
+                      <Link
+                        href={item.href}
+                        className={`ref-footer-link ${item.label === "FAQs" ? "min-w-11" : ""}`.trim()}
+                      >
+                        {item.label}
+                      </Link>
+                    ) : (
+                      <a
+                        href={item.href}
+                        className={`ref-footer-link ${item.label === "FAQs" ? "min-w-11" : ""}`.trim()}
+                      >
+                        {item.label}
+                      </a>
+                    )}
                   </li>
                 ))}
               </ul>

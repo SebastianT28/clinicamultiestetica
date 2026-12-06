@@ -349,6 +349,9 @@ export function ServicesShell({
                   </div>
                 </div>
 
+                <Link href="/quien-soy" className="nav-top-link">
+                  ¿Quién soy?
+                </Link>
                 <Link
                   href={SERVICE_CATALOGS.facial.href}
                   className="nav-top-link"
@@ -411,6 +414,13 @@ export function ServicesShell({
             inert={!mobileMenuOpen}
             className="ref-mobile-menu flex flex-col gap-2 text-base"
           >
+            <Link
+              href="/quien-soy"
+              onClick={closeAllMenus}
+              className="svc-cat-btn"
+            >
+              ¿Quién soy?
+            </Link>
             <Link
               href={SERVICE_CATALOGS.facial.href}
               onClick={closeAllMenus}
@@ -607,7 +617,7 @@ export function ServicesShell({
                   </Link>
                 </li>
                 <li>
-                  <Link href="/#home-about" className="ref-footer-link">
+                  <Link href="/quien-soy" className="ref-footer-link">
                     ¿Quién soy?
                   </Link>
                 </li>

@@ -1,24 +1,45 @@
 import type { Metadata } from "next";
 import { AboutView } from "@/components/about/about-view";
-import { SITE_CONFIG } from "@/config/site";
+import { CLINIC_SERVICES, SITE_CONFIG } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: "¿Quién soy? | Dra. Gabriela Delgado Silva",
+  title:
+    "Dra. Gabriela Delgado Silva · ¿Quién Soy? | Cirujana Facial y Maxilofacial",
   description:
-    "Conoce la historia, formación internacional y filosofía médica de la Dra. Gabriela Delgado Silva (+18 años de experiencia), Cirujana Maxilofacial, Especialista en Armonización Facial y Directora Médica de Clínica Multiestética en Arequipa.",
+    "Conoce la trayectoria de +18 años, formación internacional y criterio anatómico de la Dra. Gabriela Delgado Silva, Cirujana Facial, Maxilofacial y Directora Médica de Clínica Multiestética en Cayma, Arequipa.",
   alternates: {
     canonical: "/quien-soy",
   },
   openGraph: {
-    title: "¿Quién soy? | Dra. Gabriela Delgado Silva · Clínica Multiestética",
+    title:
+      "Dra. Gabriela Delgado Silva · ¿Quién Soy? | Clínica Multiestética Arequipa",
     description:
-      "Más de 18 años dedicados a la armonización facial y cirugía maxilofacial con precisión anatómica, ética y calidez humana en Arequipa.",
+      "Más de 18 años dedicados a la cirugía facial, maxilofacial y armonización facial con precisión anatómica, ética y calidez humana en Arequipa.",
     url: `${SITE_CONFIG.url}/quien-soy`,
     type: "profile",
+    images: [
+      {
+        url: "/images/doctora/dra-quien-soy.jpg",
+        width: 1200,
+        height: 900,
+        alt: "Dra. Gabriela Delgado Silva · Cirujana Facial y Maxilofacial en Arequipa",
+      },
+    ],
   },
 };
 
-export default function QuienSoyPage() {
+export default async function QuienSoyPage() {
+  "use cache";
+
+  const facialProcedures = CLINIC_SERVICES.filter(
+    (svc) => svc.specialistRole === "maxilofacial-armonizacion"
+  ).map((svc) => svc.nameEs);
+
+  const areaServedEntities = SITE_CONFIG.areasServed.map((place) => ({
+    "@type": place === "Perú" ? "Country" : "City",
+    name: place,
+  }));
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -26,14 +47,20 @@ export default function QuienSoyPage() {
         "@type": "ProfilePage",
         "@id": `${SITE_CONFIG.url}/quien-soy#webpage`,
         url: `${SITE_CONFIG.url}/quien-soy`,
-        name: "¿Quién soy? | Dra. Gabriela Delgado Silva",
+        name: "Dra. Gabriela Delgado Silva | Cirujana Facial, Maxilofacial y Armonización en Arequipa",
         description:
-          "Trayectoria, especialización y filosofía médica de la Dra. Gabriela Delgado Silva en Arequipa, Perú.",
+          "Trayectoria de +18 años, formación internacional y criterio anatómico de la Dra. Gabriela Delgado Silva, Directora Médica de Clínica Multiestética en Cayma, Arequipa.",
         mainEntity: {
           "@type": "Physician",
           "@id": `${SITE_CONFIG.url}/#physician`,
           name: SITE_CONFIG.founderName,
           jobTitle: SITE_CONFIG.founderRoleEs,
+          image: `${SITE_CONFIG.url}/images/doctora/dra-quien-soy.jpg`,
+          telephone: SITE_CONFIG.whatsappDisplay,
+          email: SITE_CONFIG.contactEmail,
+          medicalSpecialty: ["Maxillofacial", "PlasticSurgery", "Dermatology"],
+          knowsAbout: facialProcedures,
+          areaServed: areaServedEntities,
           worksFor: {
             "@type": "MedicalClinic",
             name: SITE_CONFIG.secondaryBrandName,
@@ -41,7 +68,8 @@ export default function QuienSoyPage() {
               "@type": "PostalAddress",
               streetAddress: SITE_CONFIG.address.street,
               addressLocality: SITE_CONFIG.address.district,
-              addressRegion: SITE_CONFIG.address.region,
+              addressRegion: SITE_CONFIG.address.city,
+              postalCode: SITE_CONFIG.address.postalCode,
               addressCountry: SITE_CONFIG.address.countryCode,
             },
           },
