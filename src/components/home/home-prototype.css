@@ -1105,7 +1105,7 @@
 
 .home-ref-root .pillar-box {
   position: relative;
-  background-color: var(--c-white);
+  background-color: transparent;
   color: var(--c-ink);
   padding: 2rem 1.625rem;
   display: flex;
@@ -1116,14 +1116,23 @@
   isolation: isolate;
 }
 
+.home-ref-root .pillar-box::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: var(--c-white);
+  z-index: -2;
+  pointer-events: none;
+  transition: background-color 0ms linear 0ms;
+}
+
 .home-ref-root .pillar-box::before {
   content: "";
   position: absolute;
   inset: 0;
   background-color: var(--c-abyss);
-  transform: scaleY(0);
-  transform-origin: bottom center;
-  z-index: 0;
+  clip-path: inset(100% 0 0 0);
+  z-index: -1;
   pointer-events: none;
 }
 
@@ -1149,10 +1158,16 @@
   border-top: 0.0625rem solid var(--c-line-light);
 }
 
+.home-ref-root .pillar-box:active::after,
+.home-ref-root .pillar-box:focus-visible::after,
+.home-ref-root .pillar-box[data-pressed="true"]::after {
+  background-color: var(--c-abyss);
+}
+
 .home-ref-root .pillar-box:active::before,
 .home-ref-root .pillar-box:focus-visible::before,
 .home-ref-root .pillar-box[data-pressed="true"]::before {
-  transform: scaleY(1);
+  clip-path: inset(0 0 0 0);
 }
 
 .home-ref-root .pillar-box:active .pillar-p,
@@ -1718,8 +1733,13 @@
     color: var(--c-abyss);
   }
 
+  .home-ref-root .pillar-box:hover::after {
+    background-color: var(--c-abyss);
+    transition: background-color 120ms ease 340ms;
+  }
+
   .home-ref-root .pillar-box:hover::before {
-    transform: scaleY(1);
+    clip-path: inset(0 0 0 0);
   }
 
   .home-ref-root .pillar-box:hover .pillar-p,
@@ -1874,7 +1894,7 @@
   }
 
   .home-ref-root .pillar-box::before {
-    transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: clip-path 560ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .home-ref-root .pillar-p,
@@ -1970,6 +1990,7 @@
   .home-ref-root *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
   }
 
   .home-ref-root .magic-cursor-dot {

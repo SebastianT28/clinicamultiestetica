@@ -1,6 +1,12 @@
 "use client";
 
-import React, { useCallback, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
@@ -29,6 +35,8 @@ function clampPercent(value: number): number {
 }
 
 export function PortfolioView() {
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const [animReady, setAnimReady] = useState(false);
   const [activeFilter, setActiveFilter] = useState<PortfolioCategoryKey>("all");
   const [peekingMap, setPeekingMap] = useState<Record<string, boolean>>({});
 
@@ -53,6 +61,48 @@ export function PortfolioView() {
     });
     return indices;
   }, [activeFilter]);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+    const rafId = requestAnimationFrame(() => {
+      setAnimReady(true);
+    });
+    return () => cancelAnimationFrame(rafId);
+  }, []);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || !animReady) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+
+    const revealObserver = new IntersectionObserver(
+      (entries, obs) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-inview");
+          obs.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -5% 0px" }
+    );
+
+    const targets = root.querySelectorAll<HTMLElement>(
+      ".text-anime-2:not(.is-inview), .wow-up:not(.is-inview)"
+    );
+    targets.forEach((el) => {
+      if (!el.hasAttribute("hidden")) {
+        revealObserver.observe(el);
+      }
+    });
+
+    return () => revealObserver.disconnect();
+  }, [activeFilter, animReady]);
 
   const activeCase = PORTFOLIO_CASES[currentCaseIdx] ?? PORTFOLIO_CASES[0];
 
@@ -134,7 +184,11 @@ export function PortfolioView() {
   );
 
   return (
-    <div className="portfolio-ref-root">
+    <div
+      ref={rootRef}
+      data-anim-ready={animReady ? "true" : "false"}
+      className="portfolio-ref-root"
+    >
       <SiteHeader
         activeNav="portafolio"
         ctaHref="#evaluacion"
@@ -151,7 +205,7 @@ export function PortfolioView() {
           <div className="ref-container">
             <nav
               aria-label="Ruta de navegación"
-              className="portfolio-breadcrumb mb-3"
+              className="portfolio-breadcrumb mb-3 wow-up"
             >
               <Link href="/">Inicio</Link>
               <span aria-hidden="true">/</span>
@@ -159,8 +213,10 @@ export function PortfolioView() {
             </nav>
 
             <div className="flex flex-col gap-3 max-w-[44rem]">
-              <h1 className="portfolio-h1">Portafolio de Casos Clínicos</h1>
-              <p className="m-0 text-base sm:text-lg txt-muted-light">
+              <h1 className="portfolio-h1 text-anime-2">
+                Portafolio de Casos Clínicos
+              </h1>
+              <p className="m-0 text-base sm:text-lg txt-muted-light wow-up">
                 Resultados reales en cirugía maxilofacial, armonización facial y
                 contorno corporal en Arequipa.
               </p>
@@ -171,7 +227,7 @@ export function PortfolioView() {
         {/* Bloque 2: Barra de filtros por especialidad */}
         <div id="catalogo-casos" className="portfolio-toolbar-band">
           <div className="ref-container">
-            <div className="portfolio-toolbar">
+            <div className="portfolio-toolbar wow-up">
               <div
                 role="group"
                 aria-label="Filtrar casos por especialidad"
@@ -231,6 +287,8 @@ export function PortfolioView() {
                 const isVisible =
                   activeFilter === "all" || item.category === activeFilter;
                 const isPeeking = Boolean(peekingMap[item.slug]);
+                const visibleOrder = Math.max(0, visibleIndices.indexOf(idx));
+                const cardDelayMs = (visibleOrder % 3) * 140;
 
                 return (
                   <article
@@ -241,7 +299,12 @@ export function PortfolioView() {
                     data-peek-before={isPeeking ? "true" : "false"}
                     hidden={!isVisible}
                     inert={!isVisible}
-                    className="case-card cut-80"
+                    style={
+                      {
+                        "--wow-delay": `${cardDelayMs}ms`,
+                      } as React.CSSProperties
+                    }
+                    className="case-card cut-80 wow-up"
                   >
                     <div className="case-media-stage">
                       <Image
@@ -313,7 +376,7 @@ export function PortfolioView() {
               })}
             </div>
 
-            <div className="catalog-end-banner cut-50">
+            <div className="catalog-end-banner cut-50 wow-up">
               <div className="flex flex-col gap-1">
                 <div
                   id="portfolio-count-bottom"
@@ -356,15 +419,18 @@ export function PortfolioView() {
           <div className="ref-container">
             <div className="booking-two-col">
               <div className="flex flex-col gap-4">
-                <h2 className="sec-title txt-ink">
+                <h2 className="sec-title txt-ink text-anime-2">
                   Cada Rostro Tiene Su Propia Proporción
                 </h2>
-                <p className="m-0 text-base sm:text-lg txt-body">
+                <p className="m-0 text-base sm:text-lg txt-body wow-up">
                   Tu plan médico se define evaluando tu estructura ósea, piel e
                   historial en consultorio.
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                  <div className="p-6 rounded-xl sec-soft">
+                  <div
+                    style={{ "--wow-delay": "0ms" } as React.CSSProperties}
+                    className="p-6 rounded-xl sec-soft wow-up"
+                  >
                     <div className="text-lg font-extrabold txt-ink">
                       +18 años
                     </div>
@@ -372,7 +438,10 @@ export function PortfolioView() {
                       Experiencia quirúrgica
                     </div>
                   </div>
-                  <div className="p-6 rounded-xl sec-soft">
+                  <div
+                    style={{ "--wow-delay": "160ms" } as React.CSSProperties}
+                    className="p-6 rounded-xl sec-soft wow-up"
+                  >
                     <div className="text-lg font-extrabold txt-ink">
                       8000+ casos
                     </div>
@@ -385,7 +454,8 @@ export function PortfolioView() {
 
               <div
                 id="evaluacion"
-                className="sec-navy cut-100 p-6 sm:p-8 flex flex-col gap-4"
+                style={{ "--wow-delay": "120ms" } as React.CSSProperties}
+                className="sec-navy cut-100 p-6 sm:p-8 flex flex-col gap-4 wow-up"
               >
                 <h2 className="m-0 text-2xl sm:text-3xl font-extrabold uppercase txt-white">
                   Agenda Tu Evaluación
