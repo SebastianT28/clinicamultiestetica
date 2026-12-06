@@ -1,16 +1,13 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { SiteHeader } from "@/components/layout/site-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  CORPORAL_SERVICES_LIST,
-  FACIAL_SERVICES_LIST,
-  SERVICE_CATALOGS,
-} from "@/components/services/services-data";
+import { SERVICE_CATALOGS } from "@/components/services/services-data";
 import { SITE_CONFIG } from "@/config/site";
 import "./about-prototype.css";
 
@@ -160,22 +157,11 @@ const FOOTER_FEATURED_SERVICES = [
 ] as const;
 
 export function AboutView() {
-  const navSubWrapRef = useRef<HTMLDivElement | null>(null);
-  const mobBurgerRef = useRef<HTMLButtonElement | null>(null);
-  const mobNavPanelRef = useRef<HTMLDivElement | null>(null);
-  const navCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
   const heroVideoRef = useRef<HTMLVideoElement | null>(null);
   const bioTrackRef = useRef<HTMLDivElement | null>(null);
   const bioCardRefs = useRef<(HTMLElement | null)[]>([]);
   const sigPathRef = useRef<SVGPathElement | null>(null);
   const cursorDotRef = useRef<HTMLDivElement | null>(null);
-
-  const [headerState, setHeaderState] = useState<"top" | "hide" | "active">(
-    "top"
-  );
-  const [desktopSubmenuOpen, setDesktopSubmenuOpen] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const [heroScene, setHeroScene] = useState<"1 / 2" | "2 / 2">("1 / 2");
   const [activeBioIdx, setActiveBioIdx] = useState(0);
@@ -187,35 +173,6 @@ export function AboutView() {
   const [patientPhone, setPatientPhone] = useState("");
   const [formStatus, setFormStatus] = useState("");
 
-  const openDesktopMenu = useCallback(() => {
-    if (navCloseTimerRef.current) clearTimeout(navCloseTimerRef.current);
-    setDesktopSubmenuOpen(true);
-  }, []);
-
-  const closeDesktopMenu = useCallback(() => {
-    if (navCloseTimerRef.current) clearTimeout(navCloseTimerRef.current);
-    setDesktopSubmenuOpen(false);
-  }, []);
-
-  const closeAllMenus = useCallback(() => {
-    closeDesktopMenu();
-    setMobileMenuOpen(false);
-  }, [closeDesktopMenu]);
-
-  // Header inteligente al hacer scroll
-  useEffect(() => {
-    const syncScrollHeader = () => {
-      const y = window.scrollY;
-      if (y <= 180) setHeaderState("top");
-      else if (y < 460) setHeaderState("hide");
-      else setHeaderState("active");
-    };
-
-    syncScrollHeader();
-    window.addEventListener("scroll", syncScrollHeader, { passive: true });
-    return () => window.removeEventListener("scroll", syncScrollHeader);
-  }, []);
-
   // Respeto a prefers-reduced-motion en el video de portada
   useEffect(() => {
     const vid = heroVideoRef.current;
@@ -223,39 +180,6 @@ export function AboutView() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       vid.pause();
     }
-  }, []);
-
-  // Cerrar menús con clic exterior o Escape
-  useEffect(() => {
-    const onDocClick = (e: MouseEvent) => {
-      const target = e.target as Node | null;
-      if (!target) return;
-      if (navSubWrapRef.current && !navSubWrapRef.current.contains(target)) {
-        setDesktopSubmenuOpen(false);
-      }
-      if (
-        mobNavPanelRef.current &&
-        mobBurgerRef.current &&
-        !mobNavPanelRef.current.contains(target) &&
-        !mobBurgerRef.current.contains(target)
-      ) {
-        setMobileMenuOpen(false);
-      }
-    };
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setDesktopSubmenuOpen(false);
-        setMobileMenuOpen(false);
-      }
-    };
-
-    document.addEventListener("click", onDocClick);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("click", onDocClick);
-      document.removeEventListener("keydown", onKeyDown);
-    };
   }, []);
 
   // Scrollytelling vertical en escritorio + firma caligráfica
@@ -362,7 +286,7 @@ export function AboutView() {
     } else {
       vid.currentTime = 0.08;
     }
-    vid.play().catch(() => {});
+    vid.play().catch(() => { });
   };
 
   const selectBioChapter = (idx: number, scrollTarget = false) => {
@@ -420,306 +344,11 @@ export function AboutView() {
 
   return (
     <div id="ref-stage" className="about-ref-root">
-      {/* HEADER COMPARTIDO CON SUBMENÚ TRANSLÚCIDO DE CRISTAL */}
-      <header id="ref-header" className="ref-header" data-state={headerState}>
-        <div className="ref-header-backdrop" aria-hidden="true" />
-        <div className="ref-container">
-          <div className="ref-header-bar">
-            <Link
-              href="/"
-              onClick={closeAllMenus}
-              className="inline-flex items-center min-w-0 shrink-0 no-underline"
-            >
-              <Image
-                src="/brand/logo-horizontal-dra-gabriela-blanco-dorado.png"
-                alt="Dra. Gabriela Delgado Clínica Multiestética"
-                width={260}
-                height={72}
-                priority
-                className="ref-logo-img select-none"
-              />
-            </Link>
-
-            <nav
-              aria-label="Menú principal"
-              className="ref-nav-desktop flex-1 items-center justify-between pl-6 xl:pl-12 text-base font-medium txt-white"
-            >
-              <div className="flex items-center justify-center gap-2 xl:gap-5 mx-auto">
-                <div
-                  id="nav-sub-wrap"
-                  ref={navSubWrapRef}
-                  data-submenu-open={desktopSubmenuOpen ? "true" : "false"}
-                  className="nav-sub-wrap relative"
-                  onMouseEnter={() => {
-                    if (
-                      window.matchMedia("(hover: hover) and (pointer: fine)")
-                        .matches
-                    ) {
-                      openDesktopMenu();
-                    }
-                  }}
-                  onMouseLeave={() => {
-                    if (
-                      window.matchMedia("(hover: hover) and (pointer: fine)")
-                        .matches
-                    ) {
-                      navCloseTimerRef.current = setTimeout(
-                        () => setDesktopSubmenuOpen(false),
-                        140
-                      );
-                    }
-                  }}
-                  onBlur={(e) => {
-                    if (
-                      !e.currentTarget.contains(e.relatedTarget as Node | null)
-                    ) {
-                      closeDesktopMenu();
-                    }
-                  }}
-                >
-                  <Button
-                    id="nav-sub-btn"
-                    type="button"
-                    variant="ghost"
-                    aria-haspopup="true"
-                    aria-expanded={desktopSubmenuOpen}
-                    aria-controls="nav-sub-menu"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (desktopSubmenuOpen) closeDesktopMenu();
-                      else openDesktopMenu();
-                    }}
-                    className="nav-top-link"
-                  >
-                    <span>Servicios</span>
-                    <svg
-                      id="nav-sub-chevron"
-                      className="nav-chevron size-4"
-                      style={{
-                        transform: desktopSubmenuOpen
-                          ? "rotate(180deg)"
-                          : "rotate(0deg)",
-                      }}
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.2"
-                      aria-hidden="true"
-                    >
-                      <path d="m6 9 6 6 6-6" />
-                    </svg>
-                  </Button>
-
-                  <div
-                    id="nav-sub-menu"
-                    data-open={desktopSubmenuOpen ? "true" : "false"}
-                    inert={!desktopSubmenuOpen}
-                    className="svc-dropdown-shell"
-                  >
-                    <div className="grid grid-cols-12 gap-8">
-                      <div className="col-span-8 pr-6 svc-col-divider">
-                        <Link
-                          href={SERVICE_CATALOGS.facial.href}
-                          onClick={closeAllMenus}
-                          className="svc-cat-btn"
-                        >
-                          <span className="inline-flex items-center gap-2">
-                            <span className="svc-cat-dot" aria-hidden="true" />
-                            <span>{SERVICE_CATALOGS.facial.title}</span>
-                          </span>
-                          <span className="text-xs font-semibold txt-gold">
-                            Ver catálogo ↗
-                          </span>
-                        </Link>
-                        <div className="grid grid-cols-2 gap-x-2 gap-y-1">
-                          {FACIAL_SERVICES_LIST.map((svc) => (
-                            <Link
-                              key={svc.slug}
-                              href={svc.href}
-                              onClick={closeAllMenus}
-                              className="svc-drop-link"
-                            >
-                              <span>{svc.name}</span>
-                              <svg
-                                className="svc-drop-arrow"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                aria-hidden="true"
-                              >
-                                <path d="M7 17 17 7" />
-                                <path d="M8 7h9v9" />
-                              </svg>
-                            </Link>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="col-span-4">
-                        <Link
-                          href={SERVICE_CATALOGS.corporal.href}
-                          onClick={closeAllMenus}
-                          className="svc-cat-btn"
-                        >
-                          <span className="inline-flex items-center gap-2">
-                            <span className="svc-cat-dot" aria-hidden="true" />
-                            <span>{SERVICE_CATALOGS.corporal.title}</span>
-                          </span>
-                          <span className="text-xs font-semibold txt-gold">
-                            Ver ↗
-                          </span>
-                        </Link>
-                        <div className="flex flex-col gap-1">
-                          {CORPORAL_SERVICES_LIST.map((svc) => (
-                            <Link
-                              key={svc.slug}
-                              href={svc.href}
-                              onClick={closeAllMenus}
-                              className="svc-drop-link"
-                            >
-                              <span>{svc.name}</span>
-                              <svg
-                                className="svc-drop-arrow"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                aria-hidden="true"
-                              >
-                                <path d="M7 17 17 7" />
-                                <path d="M8 7h9v9" />
-                              </svg>
-                            </Link>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <Link
-                  href="/quien-soy"
-                  aria-current="page"
-                  className="nav-top-link"
-                >
-                  ¿Quién soy?
-                </Link>
-                <Link
-                  href={SERVICE_CATALOGS.facial.href}
-                  className="nav-top-link"
-                >
-                  Catálogos
-                </Link>
-                <a href="#footer-contacto" className="nav-top-link">
-                  Contáctanos
-                </a>
-              </div>
-
-              <a
-                href="#evaluacion"
-                className="ref-btn ref-btn--header shrink-0"
-              >
-                <span className="uppercase">Agendar Cita</span>
-                <span className="ref-btn-circle" aria-hidden="true">
-                  <svg
-                    className="size-3.5"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                  >
-                    <path d="M7 17 17 7" />
-                    <path d="M8 7h9v9" />
-                  </svg>
-                </span>
-              </a>
-            </nav>
-
-            <Button
-              ref={mobBurgerRef}
-              id="mob-burger"
-              type="button"
-              variant="ghost"
-              aria-label={mobileMenuOpen ? "Cerrar menú" : "Abrir menú"}
-              aria-expanded={mobileMenuOpen}
-              aria-controls="mob-nav-panel"
-              onClick={() => setMobileMenuOpen((v) => !v)}
-              className="ref-burger-btn"
-            >
-              <span className="burger-line" aria-hidden="true" />
-              <span className="burger-line" aria-hidden="true" />
-              <span className="burger-line" aria-hidden="true" />
-            </Button>
-          </div>
-
-          <div
-            ref={mobNavPanelRef}
-            id="mob-nav-panel"
-            data-open={mobileMenuOpen ? "true" : "false"}
-            inert={!mobileMenuOpen}
-            className="ref-mobile-menu flex flex-col gap-2 text-base"
-          >
-            <Link href="/" onClick={closeAllMenus} className="svc-cat-btn">
-              Inicio
-            </Link>
-            <Link
-              href="/quien-soy"
-              onClick={closeAllMenus}
-              className="svc-cat-btn"
-            >
-              ¿Quién soy?
-            </Link>
-            <Link
-              href={SERVICE_CATALOGS.facial.href}
-              onClick={closeAllMenus}
-              className="svc-cat-btn"
-            >
-              <span className="inline-flex items-center gap-2">
-                <span className="svc-cat-dot" aria-hidden="true" />
-                <span>Catálogo · Cirugía Maxilofacial y Armonización</span>
-              </span>
-            </Link>
-            <div className="flex flex-col gap-1 pl-2">
-              {FACIAL_SERVICES_LIST.map((svc) => (
-                <Link
-                  key={svc.slug}
-                  href={svc.href}
-                  onClick={closeAllMenus}
-                  className="mob-svc-link"
-                >
-                  {svc.name}
-                </Link>
-              ))}
-            </div>
-
-            <div className="pt-2">
-              <Link
-                href={SERVICE_CATALOGS.corporal.href}
-                onClick={closeAllMenus}
-                className="svc-cat-btn"
-              >
-                <span className="inline-flex items-center gap-2">
-                  <span className="svc-cat-dot" aria-hidden="true" />
-                  <span>Catálogo · Cirugía Estética Corporal</span>
-                </span>
-              </Link>
-              <div className="flex flex-col gap-1 pl-2">
-                {CORPORAL_SERVICES_LIST.map((svc) => (
-                  <Link
-                    key={svc.slug}
-                    href={svc.href}
-                    onClick={closeAllMenus}
-                    className="mob-svc-link"
-                  >
-                    {svc.name}
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </header>
+      <SiteHeader
+        activeNav="quien-soy"
+        ctaHref="#evaluacion"
+        contactHref="#footer-contacto"
+      />
 
       <main>
         {/* 1. PORTADA CON VIDEO EN BUCLE DE 2 PACIENTES MAXILOFACIALES (MISMA CALIDAD Y OPACIDAD QUE HOME) */}

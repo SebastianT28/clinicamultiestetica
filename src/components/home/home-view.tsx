@@ -3,10 +3,8 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  getServiceHrefByName,
-  SERVICE_CATALOGS,
-} from "@/components/services/services-data";
+import { SiteHeader } from "@/components/layout/site-header";
+import { getServiceHrefByName } from "@/components/services/services-data";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,7 +19,6 @@ import {
   HOME_FOOTER_MENU,
   HOME_FOOTER_SERVICES,
   HOME_INFRA_ROWS,
-  HOME_NAV_LINKS,
   HOME_PILLARS,
   HOME_PROTOTYPE_FAQS,
   HOME_SPECIALTY_SLIDES,
@@ -212,12 +209,6 @@ const GMAP_BASE_QUERY =
 
 export function HomeView() {
   const rootRef = useRef<HTMLDivElement | null>(null);
-  const navSubWrapRef = useRef<HTMLDivElement | null>(null);
-  const navSubBtnRef = useRef<HTMLButtonElement | null>(null);
-  const mobBurgerRef = useRef<HTMLButtonElement | null>(null);
-  const mobNavPanelRef = useRef<HTMLDivElement | null>(null);
-  const navCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
   const heroVideoRef = useRef<HTMLVideoElement | null>(null);
   const svcViewportRef = useRef<HTMLDivElement | null>(null);
   const svcTrackRef = useRef<HTMLDivElement | null>(null);
@@ -226,12 +217,6 @@ export function HomeView() {
   const cursorDotRef = useRef<HTMLDivElement | null>(null);
 
   const [animReady, setAnimReady] = useState(false);
-  const [headerState, setHeaderState] = useState<"top" | "hide" | "active">(
-    "top"
-  );
-  const [desktopSubmenuOpen, setDesktopSubmenuOpen] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [mobServicesOpen, setMobServicesOpen] = useState(false);
 
   const [heroChapter, setHeroChapter] = useState<"1 / 2" | "2 / 2">("1 / 2");
   const [heroVideoOpacity, setHeroVideoOpacity] = useState(1);
@@ -262,82 +247,17 @@ export function HomeView() {
   );
   const [formStatus, setFormStatus] = useState("");
 
-  const closeDesktopMenu = useCallback(() => {
-    if (navCloseTimerRef.current) {
-      clearTimeout(navCloseTimerRef.current);
-      navCloseTimerRef.current = null;
-    }
-    setDesktopSubmenuOpen(false);
+  const pickService = useCallback((svcName: string) => {
+    setSelectedService(svcName);
   }, []);
 
-  const openDesktopMenu = useCallback(() => {
-    if (navCloseTimerRef.current) {
-      clearTimeout(navCloseTimerRef.current);
-      navCloseTimerRef.current = null;
-    }
-    setDesktopSubmenuOpen(true);
-  }, []);
-
-  const pickService = useCallback(
-    (svcName: string) => {
-      setSelectedService(svcName);
-      closeDesktopMenu();
-      setMobileMenuOpen(false);
-    },
-    [closeDesktopMenu]
-  );
-
-  // Cerrar menús al hacer clic afuera o pulsar Escape
-  useEffect(() => {
-    const onDocClick = (e: MouseEvent) => {
-      if (
-        navSubWrapRef.current &&
-        !navSubWrapRef.current.contains(e.target as Node)
-      ) {
-        closeDesktopMenu();
-      }
-    };
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        const activeEl = document.activeElement;
-        if (desktopSubmenuOpen) {
-          const focusInside = navSubWrapRef.current?.contains(activeEl);
-          closeDesktopMenu();
-          if (focusInside) navSubBtnRef.current?.focus();
-        }
-        if (mobileMenuOpen) {
-          const focusInsideMob = mobNavPanelRef.current?.contains(activeEl);
-          setMobileMenuOpen(false);
-          if (focusInsideMob) mobBurgerRef.current?.focus();
-        }
-      }
-    };
-
-    document.addEventListener("click", onDocClick);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("click", onDocClick);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [closeDesktopMenu, desktopSubmenuOpen, mobileMenuOpen]);
-
-  // Header inteligente al hacer scroll + efecto parallax en el banner de video
+  // Efecto parallax en el banner de video
   useEffect(() => {
     const reduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
     const handleScrollAndResize = () => {
-      const y = window.scrollY;
-      if (y <= 210) {
-        setHeaderState("top");
-      } else if (y < 560) {
-        setHeaderState("hide");
-      } else {
-        setHeaderState("active");
-      }
-
       const sec = parallaxSectionRef.current;
       const wrap = parallaxImgWrapRef.current;
       if (sec && wrap) {
@@ -529,13 +449,13 @@ export function HomeView() {
       vid.currentTime < SPLIT_VIDEO_TIME ? SPLIT_VIDEO_TIME + 0.08 : 0.05;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       vid.currentTime = nextTime;
-      vid.play().catch(() => {});
+      vid.play().catch(() => { });
       return;
     }
     setHeroVideoOpacity(0.32);
     setTimeout(() => {
       vid.currentTime = nextTime;
-      vid.play().catch(() => {});
+      vid.play().catch(() => { });
       requestAnimationFrame(() => setHeroVideoOpacity(1));
     }, 220);
   };
@@ -590,358 +510,8 @@ export function HomeView() {
       data-anim-ready={animReady ? "true" : "false"}
       className="home-ref-root"
     >
-      {/* 0. HEADER FLOTANTE E INTELIGENTE + SUBMENÚ DE CRISTAL TRANSLÚCIDO */}
-      <header id="ref-header" className="ref-header" data-state={headerState}>
-        <div className="ref-header-backdrop" aria-hidden="true" />
-        <div className="ref-container">
-          <div className="ref-header-bar">
-            <a
-              href="#inicio"
-              className="inline-flex items-center min-w-0 shrink-0"
-            >
-              <Image
-                src="/brand/logo-horizontal-dra-gabriela-blanco-dorado.png"
-                alt="Dra. Gabriela Delgado Clínica Multiestética"
-                width={260}
-                height={72}
-                priority
-                className="ref-logo-img select-none"
-              />
-            </a>
-
-            <nav
-              aria-label="Menú principal"
-              className="ref-nav-desktop flex-1 items-center justify-between pl-6 xl:pl-12 text-base font-medium txt-white"
-            >
-              <div className="flex items-center justify-center gap-2 xl:gap-5 mx-auto">
-                <div
-                  id="nav-sub-wrap"
-                  ref={navSubWrapRef}
-                  data-submenu-open={desktopSubmenuOpen ? "true" : "false"}
-                  className="nav-sub-wrap relative"
-                  onMouseEnter={() => {
-                    if (
-                      window.matchMedia("(hover: hover) and (pointer: fine)")
-                        .matches
-                    ) {
-                      openDesktopMenu();
-                    }
-                  }}
-                  onMouseLeave={() => {
-                    if (
-                      window.matchMedia("(hover: hover) and (pointer: fine)")
-                        .matches
-                    ) {
-                      navCloseTimerRef.current = setTimeout(
-                        () => setDesktopSubmenuOpen(false),
-                        140
-                      );
-                    }
-                  }}
-                  onBlur={(e) => {
-                    if (
-                      !e.currentTarget.contains(e.relatedTarget as Node | null)
-                    ) {
-                      closeDesktopMenu();
-                    }
-                  }}
-                >
-                  <Button
-                    ref={navSubBtnRef}
-                    id="nav-sub-btn"
-                    type="button"
-                    variant="ghost"
-                    aria-haspopup="true"
-                    aria-expanded={desktopSubmenuOpen}
-                    aria-controls="nav-sub-menu"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (desktopSubmenuOpen) {
-                        closeDesktopMenu();
-                      } else {
-                        openDesktopMenu();
-                      }
-                    }}
-                    className="nav-top-link"
-                  >
-                    <span>Servicios</span>
-                    <svg
-                      id="nav-sub-chevron"
-                      className="nav-chevron w-4 h-4"
-                      style={{
-                        transform: desktopSubmenuOpen
-                          ? "rotate(180deg)"
-                          : "rotate(0deg)",
-                      }}
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.2"
-                      aria-hidden="true"
-                    >
-                      <path d="m6 9 6 6 6-6" />
-                    </svg>
-                  </Button>
-
-                  <div
-                    id="nav-sub-menu"
-                    data-open={desktopSubmenuOpen ? "true" : "false"}
-                    inert={!desktopSubmenuOpen}
-                    className="svc-dropdown-shell"
-                  >
-                    <div className="grid grid-cols-12 gap-8">
-                      {/* Categoría 1: Cirugía Maxilofacial y Armonización Facial (11 servicios) */}
-                      <div className="col-span-8 pr-6 svc-col-divider">
-                        <Link
-                          href={SERVICE_CATALOGS.facial.href}
-                          onClick={closeDesktopMenu}
-                          className="svc-cat-head svc-cat-head--link"
-                        >
-                          <span className="inline-flex items-center gap-2">
-                            <span className="svc-cat-dot" aria-hidden="true" />
-                            <span>
-                              Cirugía Maxilofacial y Armonización Facial
-                            </span>
-                          </span>
-                          <span className="text-xs font-semibold txt-gold">
-                            Ver catálogo ↗
-                          </span>
-                        </Link>
-                        <div className="grid grid-cols-2 gap-x-2 gap-y-1">
-                          {FACIAL_DROPDOWN_SERVICES.map((svc) => (
-                            <Link
-                              key={svc}
-                              href={getServiceHrefByName(svc)}
-                              onClick={closeDesktopMenu}
-                              className="svc-drop-link"
-                            >
-                              <span>{svc}</span>
-                              <svg
-                                className="svc-drop-arrow"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                aria-hidden="true"
-                              >
-                                <path d="M7 17 17 7" />
-                                <path d="M8 7h9v9" />
-                              </svg>
-                            </Link>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* Categoría 2: Cirugía Estética Corporal (5 servicios) */}
-                      <div className="col-span-4">
-                        <Link
-                          href={SERVICE_CATALOGS.corporal.href}
-                          onClick={closeDesktopMenu}
-                          className="svc-cat-head svc-cat-head--link"
-                        >
-                          <span className="inline-flex items-center gap-2">
-                            <span className="svc-cat-dot" aria-hidden="true" />
-                            <span>Cirugía Estética Corporal</span>
-                          </span>
-                          <span className="text-xs font-semibold txt-gold">
-                            Ver ↗
-                          </span>
-                        </Link>
-                        <div className="space-y-1">
-                          {BODY_DROPDOWN_SERVICES.map((svc) => (
-                            <Link
-                              key={svc}
-                              href={getServiceHrefByName(svc)}
-                              onClick={closeDesktopMenu}
-                              className="svc-drop-link"
-                            >
-                              <span>{svc}</span>
-                              <svg
-                                className="svc-drop-arrow"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                aria-hidden="true"
-                              >
-                                <path d="M7 17 17 7" />
-                                <path d="M8 7h9v9" />
-                              </svg>
-                            </Link>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {HOME_NAV_LINKS.map((item) =>
-                  item.href.startsWith("/") ? (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      className="nav-top-link"
-                    >
-                      {item.label}
-                    </Link>
-                  ) : (
-                    <a key={item.href} href={item.href} className="nav-top-link">
-                      {item.label}
-                    </a>
-                  )
-                )}
-              </div>
-
-              <a
-                href="#contacto"
-                className="ref-btn ref-btn--header shrink-0"
-              >
-                <span>AGENDAR CITA</span>
-                <span className="ref-btn-circle" aria-hidden="true">
-                  <ArrowUpRightSvg />
-                </span>
-              </a>
-            </nav>
-
-            <Button
-              ref={mobBurgerRef}
-              id="mob-burger"
-              type="button"
-              variant="ghost"
-              aria-label={mobileMenuOpen ? "Cerrar menú" : "Abrir menú"}
-              aria-expanded={mobileMenuOpen}
-              aria-controls="mob-nav-panel"
-              onClick={() => setMobileMenuOpen((v) => !v)}
-              className="ref-burger-btn"
-            >
-              <span className="burger-line" aria-hidden="true" />
-              <span className="burger-line" aria-hidden="true" />
-              <span className="burger-line" aria-hidden="true" />
-            </Button>
-          </div>
-
-          <div
-            ref={mobNavPanelRef}
-            id="mob-nav-panel"
-            data-open={mobileMenuOpen ? "true" : "false"}
-            inert={!mobileMenuOpen}
-            className="ref-mobile-menu space-y-1 text-base"
-          >
-            <div
-              data-open={mobServicesOpen ? "true" : "false"}
-              className="mob-svc-group"
-            >
-              <Button
-                type="button"
-                variant="ghost"
-                aria-expanded={mobServicesOpen}
-                aria-controls="mob-svc-subpanel"
-                onClick={() => setMobServicesOpen((v) => !v)}
-                className="mob-svc-summary"
-              >
-                <span>Servicios</span>
-                <svg
-                  className="nav-chevron w-4 h-4"
-                  style={{
-                    transform: mobServicesOpen
-                      ? "rotate(180deg)"
-                      : "rotate(0deg)",
-                  }}
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  aria-hidden="true"
-                >
-                  <path d="m6 9 6 6 6-6" />
-                </svg>
-              </Button>
-
-              <div
-                id="mob-svc-subpanel"
-                inert={!mobServicesOpen}
-                className="mob-svc-panel"
-              >
-                <div className="mob-svc-inner">
-                  <div className="px-2 pb-3 pt-1 space-y-3">
-                    <div>
-                      <Link
-                        href={SERVICE_CATALOGS.facial.href}
-                        onClick={() => setMobileMenuOpen(false)}
-                        className="svc-cat-head svc-cat-head--link"
-                      >
-                        <span className="inline-flex items-center gap-2">
-                          <span className="svc-cat-dot" aria-hidden="true" />
-                          <span>Cirugía Maxilofacial y Armonización Facial</span>
-                        </span>
-                      </Link>
-                      <div className="space-y-1">
-                        {FACIAL_DROPDOWN_SERVICES.map((svc) => (
-                          <Link
-                            key={svc}
-                            href={getServiceHrefByName(svc)}
-                            onClick={() => setMobileMenuOpen(false)}
-                            className="mob-svc-link"
-                          >
-                            {svc}
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div>
-                      <Link
-                        href={SERVICE_CATALOGS.corporal.href}
-                        onClick={() => setMobileMenuOpen(false)}
-                        className="svc-cat-head svc-cat-head--link"
-                      >
-                        <span className="inline-flex items-center gap-2">
-                          <span className="svc-cat-dot" aria-hidden="true" />
-                          <span>Cirugía Estética Corporal</span>
-                        </span>
-                      </Link>
-                      <div className="space-y-1">
-                        {BODY_DROPDOWN_SERVICES.map((svc) => (
-                          <Link
-                            key={svc}
-                            href={getServiceHrefByName(svc)}
-                            onClick={() => setMobileMenuOpen(false)}
-                            className="mob-svc-link"
-                          >
-                            {svc}
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {HOME_NAV_LINKS.map((item, idx) =>
-              item.href.startsWith("/") ? (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`mob-nav-link ${idx === HOME_NAV_LINKS.length - 1 ? "font-semibold" : ""}`.trim()}
-                >
-                  {item.label}
-                </Link>
-              ) : (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`mob-nav-link ${idx === HOME_NAV_LINKS.length - 1 ? "font-semibold" : ""}`.trim()}
-                >
-                  {item.label}
-                </a>
-              )
-            )}
-          </div>
-        </div>
-      </header>
+      {/* 0. CABECERA GLOBAL UNIFICADA */}
+      <SiteHeader isHome ctaHref="#contacto" contactHref="#contacto" />
 
       <main>
         {/* 1. HERO CON VIDEO CINEMATOGRÁFICO EN BUCLE A PANTALLA COMPLETA */}
@@ -1765,7 +1335,7 @@ export function HomeView() {
                 ?.scrollIntoView({ behavior: "smooth" });
               if (heroVideoRef.current) {
                 heroVideoRef.current.currentTime = 0.05;
-                heroVideoRef.current.play().catch(() => {});
+                heroVideoRef.current.play().catch(() => { });
               }
             }}
             className="play-ripple-btn"

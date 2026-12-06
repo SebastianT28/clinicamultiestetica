@@ -78,13 +78,13 @@
 
 @media (min-width: 768px) {
   .about-ref-root .ref-container {
-    padding-inline: 1.5rem;
+    padding-inline: 1.75rem;
   }
 }
 
 @media (min-width: 1200px) {
   .about-ref-root .ref-container {
-    padding-inline: 2rem;
+    padding-inline: 2.25rem;
   }
 }
 
@@ -1616,3 +1616,4 @@
     opacity: 0;
   }
 }
+
