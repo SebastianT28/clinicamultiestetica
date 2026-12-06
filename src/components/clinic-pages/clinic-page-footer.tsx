@@ -7,10 +7,12 @@ import { SITE_CONFIG } from "@/config/site";
 import { CLINIC_PAGES_FOOTER_SERVICES } from "./clinic-pages-data";
 
 interface ClinicPageFooterProps {
-  activePage: "faqs" | "contactanos";
+  activePage?: "faqs" | "contactanos" | "home";
 }
 
-export function ClinicPageFooter({ activePage }: ClinicPageFooterProps) {
+export function ClinicPageFooter({
+  activePage = "home",
+}: ClinicPageFooterProps) {
   const agendarHref =
     activePage === "contactanos"
       ? "#formulario-contacto"
@@ -131,7 +133,7 @@ export function ClinicPageFooter({ activePage }: ClinicPageFooterProps) {
 
             <div>
               <h3 className="ref-footer-heading font-bold">Menú</h3>
-              <ul className="m-0 p-0 list-none space-y-1">
+              <ul className="m-0 p-0 list-none flex flex-col gap-1">
                 <li>
                   <Link
                     href={SERVICE_CATALOGS.facial.href}
@@ -177,7 +179,7 @@ export function ClinicPageFooter({ activePage }: ClinicPageFooterProps) {
 
             <div>
               <h3 className="ref-footer-heading font-bold">Servicios</h3>
-              <ul className="m-0 p-0 list-none space-y-1">
+              <ul className="m-0 p-0 list-none flex flex-col gap-1">
                 {CLINIC_PAGES_FOOTER_SERVICES.map((svc) => (
                   <li key={svc.href}>
                     <Link href={svc.href} className="ref-footer-link">
@@ -190,7 +192,7 @@ export function ClinicPageFooter({ activePage }: ClinicPageFooterProps) {
 
             <div>
               <h3 className="ref-footer-heading font-bold">Contáctanos</h3>
-              <ul className="m-0 p-0 list-none space-y-6 text-base txt-white">
+              <ul className="m-0 p-0 list-none flex flex-col gap-6 text-base txt-white">
                 <li className="flex items-start gap-4">
                   <svg
                     className="size-6 mt-0.5 shrink-0 txt-white"

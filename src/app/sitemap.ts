@@ -4,7 +4,6 @@ import {
   SERVICE_CATALOGS,
 } from "@/components/services/services-data";
 import { SITE_CONFIG } from "@/config/site";
-import { BLOG_SLUGS } from "@/data/blog-content";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = SITE_CONFIG.url;
@@ -17,8 +16,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/quien-soy",
     "/faqs",
     "/contactanos",
-    "/testimonios",
-    "/blog",
   ].map((route) => ({
     url: `${baseUrl}${route || "/"}`,
     changeFrequency: "weekly",
@@ -33,11 +30,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })
   );
 
-  const blogRoutes: MetadataRoute.Sitemap = BLOG_SLUGS.map((slug) => ({
-    url: `${baseUrl}/blog/${slug}`,
-    changeFrequency: "monthly",
-    priority: 0.75,
-  }));
-
-  return [...staticRoutes, ...serviceRoutes, ...blogRoutes];
+  return [...staticRoutes, ...serviceRoutes];
 }

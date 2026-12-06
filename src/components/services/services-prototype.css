@@ -1036,15 +1036,25 @@
 
 /* Explorador clínico por 3 pestañas minimalistas */
 .services-ref-root .clinical-tabs-bar {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
   gap: 0.25rem;
   padding: 0.25rem;
-  border-radius: 1.5rem;
+  border-radius: 1.25rem;
   background-color: var(--c-surface-soft);
   border: 0.0625rem solid var(--c-line-light);
+}
+
+@media (min-width: 560px) {
+  .services-ref-root .clinical-tabs-bar {
+    display: inline-flex;
+    flex-wrap: wrap;
+    width: auto;
+    align-items: center;
+    justify-content: center;
+    border-radius: 1.5rem;
+  }
 }
 
 .services-ref-root .clinical-tab-btn {

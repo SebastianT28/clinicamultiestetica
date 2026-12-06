@@ -757,7 +757,7 @@ export function HomeView() {
                 </div>
               </div>
 
-              <div className="space-y-5">
+              <div className="flex flex-col gap-5">
                 <SplitTitle
                   as="h1"
                   className="sec-title sec-title--ink"
@@ -844,7 +844,7 @@ export function HomeView() {
                 </div>
               </article>
 
-              <div className="space-y-6">
+              <div className="flex flex-col gap-6">
                 {HOME_INFRA_ROWS.map((row, idx) => (
                   <article
                     key={row.id}
@@ -921,7 +921,7 @@ export function HomeView() {
         <section id="identidad" className="sec-white py-14 sm:py-20">
           <div className="ref-container">
             <div className="ref-two-col">
-              <div className="space-y-5">
+              <div className="flex flex-col gap-5">
                 <SplitTitle
                   className="sec-title sec-title--ink"
                   segments={[
@@ -1077,7 +1077,7 @@ export function HomeView() {
                       "--wow-delay": `${Math.min(idx * 200, 600)}ms`,
                     } as React.CSSProperties
                   }
-                  className="wow-up space-y-3"
+                  className="wow-up flex flex-col gap-3"
                 >
                   <div className="cut-80 img-sheen case-card-media">
                     <Image
@@ -1111,7 +1111,7 @@ export function HomeView() {
         <section id="testimonios" className="verse-section py-16 sm:py-20">
           <div className="ref-container">
             <div className="ref-two-col">
-              <div className="space-y-5">
+              <div className="flex flex-col gap-5">
                 <SplitTitle
                   className="sec-title sec-title--white"
                   segments={[{ text: "Testimonios De Nuestros Pacientes" }]}
@@ -1224,7 +1224,7 @@ export function HomeView() {
                 />
               </div>
 
-              <div className="space-y-5">
+              <div className="flex flex-col gap-5">
                 <div>
                   <span className="sec-kicker sec-kicker--sapphire wow-up">
                     Perú · Arequipa
@@ -1238,7 +1238,7 @@ export function HomeView() {
                   />
                 </div>
 
-                <div className="space-y-3 pt-1">
+                <div className="flex flex-col gap-3 pt-1">
                   <div className="wow-up flex items-center gap-3.5">
                     <span className="gold-soft-icon w-10 h-10 rounded-full inline-flex items-center justify-center shrink-0">
                       <svg
@@ -1351,9 +1351,9 @@ export function HomeView() {
         {/* 12. MAPA INTERACTIVO MINIMALISTA GOOGLE MAPS + FAQS MINIMALISTAS + EVALUACIÓN */}
         <section id="ubicacion" className="sec-white py-16">
           <div className="ref-container">
-            <div className="mb-16 space-y-8">
+            <div className="mb-16 flex flex-col gap-8">
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-                <div className="space-y-2">
+                <div className="flex flex-col gap-2">
                   <SplitTitle
                     className="sec-title sec-title--ink"
                     segments={[
@@ -1423,7 +1423,7 @@ export function HomeView() {
             </div>
 
             <div id="faqs" className="ref-two-col pt-12 faqs-top-border">
-              <div className="space-y-6">
+              <div className="flex flex-col gap-6">
                 <SplitTitle
                   className="sec-title sec-title--ink sec-title--faq"
                   segments={[
@@ -1442,7 +1442,7 @@ export function HomeView() {
                       document.getElementById(`faq-btn-${prevId}`)?.focus();
                     }
                   }}
-                  className="min-faq-list space-y-2"
+                  className="min-faq-list flex flex-col gap-2"
                 >
                   {HOME_PROTOTYPE_FAQS.map((faq, idx) => {
                     const isOpen = openFaqId === faq.id;
@@ -1506,7 +1506,7 @@ export function HomeView() {
 
               <div
                 id="contacto"
-                className="sec-navy cut-100 p-6 sm:p-8 space-y-4 wow-up"
+                className="sec-navy cut-100 p-6 sm:p-8 flex flex-col gap-4 wow-up"
               >
                 <h3 className="m-0 text-2xl sm:text-3xl font-extrabold uppercase txt-white">
                   Agenda Tu Evaluación
@@ -1518,7 +1518,7 @@ export function HomeView() {
                 <form
                   id="booking-form"
                   onSubmit={handleBookingSubmit}
-                  className="space-y-4"
+                  className="flex flex-col gap-4"
                 >
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
@@ -1603,7 +1603,7 @@ export function HomeView() {
       </main>
 
       {/* 13. FOOTER DE 4 COLUMNAS CON MENÚ Y SERVICIOS EN SEMINEGRITA SIN PUNTOS */}
-      <footer className="ref-main-footer">
+      <footer id="footer-contacto" className="ref-main-footer">
         <div className="ref-container">
           <div className="ref-footer-grid">
             <div className="ref-footer-brand-col">
@@ -1716,7 +1716,7 @@ export function HomeView() {
 
             <div>
               <h3 className="ref-footer-heading font-bold">Menú</h3>
-              <ul className="m-0 p-0 list-none space-y-1">
+              <ul className="m-0 p-0 list-none flex flex-col gap-1">
                 {HOME_FOOTER_MENU.map((item) => (
                   <li key={item.label}>
                     {item.href.startsWith("/") ? (
@@ -1741,7 +1741,7 @@ export function HomeView() {
 
             <div>
               <h3 className="ref-footer-heading font-bold">Servicios</h3>
-              <ul className="m-0 p-0 list-none space-y-1">
+              <ul className="m-0 p-0 list-none flex flex-col gap-1">
                 {HOME_FOOTER_SERVICES.map((svc) => (
                   <li key={svc.label}>
                     <Link
@@ -1757,7 +1757,7 @@ export function HomeView() {
 
             <div>
               <h3 className="ref-footer-heading font-bold">Contáctanos</h3>
-              <ul className="m-0 p-0 list-none space-y-6 text-base txt-white">
+              <ul className="m-0 p-0 list-none flex flex-col gap-6 text-base txt-white">
                 <li className="flex items-start gap-4">
                   <svg
                     className="w-6 h-6 mt-0.5 shrink-0 txt-white"
