@@ -293,23 +293,11 @@
   }
 }
 
-/* Bloque 2: Barra de filtros por especialidad */
+/* Bloque 2: Barra de filtros por especialidad (flujo normal, sin arrastre al hacer scroll) */
 .portfolio-ref-root .portfolio-toolbar-band {
   background-color: var(--c-white);
   border-bottom: 0.0625rem solid var(--c-line-light);
   padding-block: 0.75rem;
-}
-
-@media (min-width: 1056px) {
-  .portfolio-ref-root .portfolio-toolbar-band {
-    position: sticky;
-    top: 0;
-    z-index: 45;
-  }
-
-  .portfolio-ref-root .site-ref-header[data-state="active"] ~ main .portfolio-toolbar-band {
-    top: 7.375rem;
-  }
 }
 
 .portfolio-ref-root .portfolio-toolbar {
