@@ -13,8 +13,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "",
     SERVICE_CATALOGS.facial.href,
     SERVICE_CATALOGS.corporal.href,
-    "/testimonios",
+    "/portafolio",
     "/quien-soy",
+    "/testimonios",
     "/blog",
   ].map((route) => ({
     url: `${baseUrl}${route || "/"}`,

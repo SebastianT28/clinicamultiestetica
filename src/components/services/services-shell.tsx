@@ -239,6 +239,11 @@ export function ServicesShell({
                   </Link>
                 </li>
                 <li>
+                  <Link href="/portafolio" className="ref-footer-link">
+                    Portafolio
+                  </Link>
+                </li>
+                <li>
                   <a href="#footer-contacto" className="ref-footer-link">
                     Contáctanos
                   </a>

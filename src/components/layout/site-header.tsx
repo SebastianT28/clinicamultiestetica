@@ -119,7 +119,6 @@ export function SiteHeader({
     };
   }, [closeDesktopMenu, desktopSubmenuOpen, mobileMenuOpen]);
 
-  const portfolioHref = isHome ? "#resultados" : "/#resultados";
   const faqsHref = isHome ? "#faqs" : "/#faqs";
 
   const logoElement = (
@@ -341,23 +340,14 @@ export function SiteHeader({
                 ¿Quién soy?
               </Link>
 
-              {isHome ? (
-                <a
-                  href={portfolioHref}
-                  data-active={activeNav === "portafolio" ? "true" : "false"}
-                  className="site-nav-link"
-                >
-                  Portafolio
-                </a>
-              ) : (
-                <Link
-                  href={portfolioHref}
-                  data-active={activeNav === "portafolio" ? "true" : "false"}
-                  className="site-nav-link"
-                >
-                  Portafolio
-                </Link>
-              )}
+              <Link
+                href="/portafolio"
+                aria-current={activeNav === "portafolio" ? "page" : undefined}
+                data-active={activeNav === "portafolio" ? "true" : "false"}
+                className="site-nav-link"
+              >
+                Portafolio
+              </Link>
 
               {isHome ? (
                 <a href={faqsHref} className="site-nav-link">
@@ -529,25 +519,15 @@ export function SiteHeader({
             ¿Quién soy?
           </Link>
 
-          {isHome ? (
-            <a
-              href={portfolioHref}
-              onClick={closeAllMenus}
-              data-active={activeNav === "portafolio" ? "true" : "false"}
-              className="site-mob-nav-link"
-            >
-              Portafolio
-            </a>
-          ) : (
-            <Link
-              href={portfolioHref}
-              onClick={closeAllMenus}
-              data-active={activeNav === "portafolio" ? "true" : "false"}
-              className="site-mob-nav-link"
-            >
-              Portafolio
-            </Link>
-          )}
+          <Link
+            href="/portafolio"
+            onClick={closeAllMenus}
+            aria-current={activeNav === "portafolio" ? "page" : undefined}
+            data-active={activeNav === "portafolio" ? "true" : "false"}
+            className="site-mob-nav-link"
+          >
+            Portafolio
+          </Link>
 
           {isHome ? (
             <a

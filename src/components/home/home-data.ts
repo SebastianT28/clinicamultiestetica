@@ -308,7 +308,7 @@ export const HOME_PROTOTYPE_FAQS: readonly HomeFaqEntry[] = [
 export const HOME_FOOTER_MENU: readonly { href: string; label: string }[] = [
   { href: "#especialidades", label: "Servicios" },
   { href: "/quien-soy", label: "¿Quién soy?" },
-  { href: "#resultados", label: "Portafolio" },
+  { href: "/portafolio", label: "Portafolio" },
   { href: "#faqs", label: "FAQs" },
   { href: "#contacto", label: "Contáctanos" },
 ];

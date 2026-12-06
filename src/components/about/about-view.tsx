@@ -1244,6 +1244,11 @@ export function AboutView() {
                   </a>
                 </li>
                 <li>
+                  <Link href="/portafolio" className="ref-footer-link">
+                    Portafolio Clínico
+                  </Link>
+                </li>
+                <li>
                   <Link
                     href={SERVICE_CATALOGS.facial.href}
                     className="ref-footer-link"
