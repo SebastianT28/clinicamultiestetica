@@ -463,25 +463,25 @@ export function PortfolioView() {
         </section>
       </main>
 
-      {/* Footer compartido de 4 columnas */}
+      {/* Footer de 4 columnas idéntico a Home */}
       <footer id="footer-contacto" className="ref-main-footer">
         <div className="ref-container">
           <div className="ref-footer-grid">
-            <div className="max-w-[19rem]">
+            <div className="ref-footer-brand-col">
               <Link
                 href="/"
                 className="inline-flex flex-col items-center gap-3 text-center no-underline txt-white"
               >
                 <Image
-                  src="/brand/logo-isotipo-dra-gabriela-transparente.png"
+                  src="/brand/isotipo-dra-gabriela-blanco-dorado.png"
                   alt="Emblema Dra. Gabriela Delgado Clínica Multiestética"
                   width={96}
                   height={96}
                   className="size-24 object-contain select-none"
                 />
                 <span className="w-full flex flex-col items-center gap-1 text-center">
-                  <span className="w-full text-center text-xl font-bold uppercase leading-tight txt-white">
-                    Dra. Gabriela Delgado
+                  <span className="w-full text-center text-xl font-bold leading-tight txt-white">
+                    DRA. GABRIELA DELGADO
                   </span>
                   <span className="w-full text-center text-sm font-medium uppercase txt-muted-light">
                     Clínica Multiestética
@@ -491,7 +491,7 @@ export function PortfolioView() {
 
               <ul
                 aria-label="Redes sociales"
-                className="m-0 mt-6 p-0 list-none flex items-center gap-2"
+                className="m-0 mt-7 p-0 list-none flex items-center gap-2"
               >
                 <li>
                   <a
@@ -576,11 +576,14 @@ export function PortfolioView() {
             </div>
 
             <div>
-              <h3 className="ref-footer-heading">Menú</h3>
-              <ul className="m-0 p-0 list-none flex flex-col gap-1">
+              <h3 className="ref-footer-heading font-bold">Menú</h3>
+              <ul className="m-0 p-0 list-none space-y-1">
                 <li>
-                  <Link href="/" className="ref-footer-link">
-                    Inicio
+                  <Link
+                    href={SERVICE_CATALOGS.facial.href}
+                    className="ref-footer-link"
+                  >
+                    Servicios
                   </Link>
                 </li>
                 <li>
@@ -590,28 +593,25 @@ export function PortfolioView() {
                 </li>
                 <li>
                   <a href="#portafolio-inicio" className="ref-footer-link">
-                    Portafolio Clínico
+                    Portafolio
                   </a>
                 </li>
                 <li>
-                  <Link
-                    href={SERVICE_CATALOGS.facial.href}
-                    className="ref-footer-link"
-                  >
-                    Catálogos de Servicios
+                  <Link href="/#faqs" className="ref-footer-link min-w-11">
+                    FAQs
                   </Link>
                 </li>
                 <li>
                   <a href="#evaluacion" className="ref-footer-link">
-                    Agendar Cita
+                    Contáctanos
                   </a>
                 </li>
               </ul>
             </div>
 
             <div>
-              <h3 className="ref-footer-heading">Servicios</h3>
-              <ul className="m-0 p-0 list-none flex flex-col gap-1">
+              <h3 className="ref-footer-heading font-bold">Servicios</h3>
+              <ul className="m-0 p-0 list-none space-y-1">
                 {PORTFOLIO_FOOTER_SERVICES.map((svc) => (
                   <li key={svc.href}>
                     <Link href={svc.href} className="ref-footer-link">
@@ -623,11 +623,11 @@ export function PortfolioView() {
             </div>
 
             <div>
-              <h3 className="ref-footer-heading">Contáctanos</h3>
-              <ul className="m-0 p-0 list-none flex flex-col gap-4 text-base txt-white">
-                <li className="flex items-center gap-4">
+              <h3 className="ref-footer-heading font-bold">Contáctanos</h3>
+              <ul className="m-0 p-0 list-none space-y-6 text-base txt-white">
+                <li className="flex items-start gap-4">
                   <svg
-                    className="size-5 shrink-0 txt-white"
+                    className="size-6 mt-0.5 shrink-0 txt-white"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -640,9 +640,9 @@ export function PortfolioView() {
                     {SITE_CONFIG.whatsappDisplay}
                   </span>
                 </li>
-                <li className="flex items-center gap-4">
+                <li className="flex items-start gap-4">
                   <svg
-                    className="size-5 shrink-0 txt-white"
+                    className="size-6 mt-0.5 shrink-0 txt-white"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -656,9 +656,9 @@ export function PortfolioView() {
                     {SITE_CONFIG.contactEmail}
                   </span>
                 </li>
-                <li className="flex items-center gap-4">
+                <li className="flex items-start gap-4">
                   <svg
-                    className="size-5 shrink-0 txt-white"
+                    className="size-6 mt-0.5 shrink-0 txt-white"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -669,7 +669,7 @@ export function PortfolioView() {
                     <circle cx="12" cy="10" r="2.5" />
                   </svg>
                   <span className="leading-relaxed">
-                    Urb. León XIII K-8, Cayma · Arequipa, Perú
+                    Urb. León XIII K-8, Cayma - Arequipa, Perú
                   </span>
                 </li>
               </ul>

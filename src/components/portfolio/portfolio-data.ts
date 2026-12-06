@@ -613,11 +613,17 @@ export const PORTFOLIO_FOOTER_SERVICES: readonly {
   label: string;
 }[] = [
   { href: "/servicios/lifting-facial", label: "Lifting facial" },
-  { href: "/servicios/blefaroplastia", label: "Blefaroplastia" },
+  {
+    href: "/servicios/blefaroplastia",
+    label: "Blefaroplastia superior e inferior",
+  },
   {
     href: "/servicios/lipopapada-marcacion-mandibular",
-    label: "Lipopapada y marcación",
+    label: "Lipopapada y marcación mandibular",
   },
-  { href: "/servicios/acido-hialuronico", label: "Ácido hialurónico" },
-  { href: "/servicios/liposuccion-360", label: "Liposucción 360" },
+  { href: "/servicios/acido-hialuronico", label: "Armonización facial" },
+  {
+    href: "/servicios/liposuccion-360",
+    label: "Liposucción 360 y corporal",
+  },
 ];

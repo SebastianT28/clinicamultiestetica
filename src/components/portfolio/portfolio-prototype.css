@@ -1016,34 +1016,46 @@
 .portfolio-ref-root .ref-main-footer {
   background-color: var(--c-abyss);
   color: var(--c-white);
-  padding-top: 4rem;
+  padding-top: 4.5rem;
+}
+
+@media (min-width: 1024px) {
+  .portfolio-ref-root .ref-main-footer {
+    padding-top: 6rem;
+  }
 }
 
 .portfolio-ref-root .ref-footer-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 2rem;
-  padding-bottom: 3rem;
+  gap: 2.5rem;
+  padding-bottom: 3.5rem;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 704px) {
   .portfolio-ref-root .ref-footer-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (min-width: 1088px) {
+@media (min-width: 1024px) {
   .portfolio-ref-root .ref-footer-grid {
-    grid-template-columns: 1.3fr 0.9fr 1fr 1.2fr;
-    gap: 2rem;
+    grid-template-columns: 1.28fr 0.78fr 1.02fr 1.18fr;
+    gap: 3rem;
+    padding-bottom: 4.5rem;
   }
 }
 
+.portfolio-ref-root .ref-footer-brand-col {
+  max-width: 19rem;
+}
+
 .portfolio-ref-root .ref-footer-heading {
-  margin: 0 0 1rem;
-  font-size: 1.125rem;
+  margin: 0 0 1.5rem 0;
+  font-size: 1.25rem;
+  line-height: 1.25;
   font-weight: 700;
-  color: var(--c-gold);
+  color: var(--c-white);
 }
 
 .portfolio-ref-root .ref-footer-link {
@@ -1052,7 +1064,8 @@
   display: inline-flex;
   align-items: center;
   font-size: 1rem;
-  font-weight: 500;
+  line-height: 1.5;
+  font-weight: 600;
   color: var(--c-white);
   text-decoration: none;
 }
@@ -1070,9 +1083,10 @@
 
 .portfolio-ref-root .ref-footer-copy {
   border-top: 0.0625rem solid var(--c-line-dark);
-  padding-block: 2rem;
-  font-size: 0.9375rem;
-  color: var(--c-muted-light);
+  padding-block: 2.25rem;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--c-white);
 }
 
 .portfolio-ref-root .ref-bottom-nav {
