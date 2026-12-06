@@ -597,14 +597,14 @@ export function PortfolioView() {
                   </a>
                 </li>
                 <li>
-                  <Link href="/#faqs" className="ref-footer-link min-w-11">
+                  <Link href="/faqs" className="ref-footer-link min-w-11">
                     FAQs
                   </Link>
                 </li>
                 <li>
-                  <a href="#evaluacion" className="ref-footer-link">
+                  <Link href="/contactanos" className="ref-footer-link">
                     Contáctanos
-                  </a>
+                  </Link>
                 </li>
               </ul>
             </div>

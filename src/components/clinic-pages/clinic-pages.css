@@ -1,0 +1,1040 @@
+/* ==========================================================================
+   SISTEMA VISUAL PÁGINAS FAQS Y CONTÁCTANOS — DRA. GABRIELA DELGADO
+   Juego bicolor oscuro (--c-night) + blanco (--c-white) inspirado en el
+   apartado "Especialidades / Experiencias Exclusivas" de Home.
+   Aislado bajo .clinic-pages-root.
+   ========================================================================== */
+
+.clinic-pages-root {
+  --layout-density: spacious;
+  --spacing: 0.25rem;
+  --glass-blur: none;
+  --c-night: oklch(0.158 0.054 262);
+  --c-abyss: oklch(0.125 0.038 262);
+  --c-sapphire: oklch(0.35 0.098 256);
+  --c-gold: oklch(0.762 0.124 83);
+  --c-gold-rim: oklch(0.762 0.124 83 / 0.45);
+  --c-white: oklch(1 0 0);
+  --c-ink: oklch(0.165 0.024 260);
+  --c-body: oklch(0.395 0.018 258);
+  --c-muted-light: oklch(0.855 0.018 258);
+  --c-line-light: oklch(0.912 0.01 258);
+  --c-surface-soft: oklch(0.962 0.007 258);
+  --c-line-dark: oklch(1 0 0 / 0.16);
+  --c-white-rim: oklch(1 0 0 / 0.32);
+  --c-glass-hover: oklch(1 0 0 / 0.12);
+  --c-glass-subtle: oklch(1 0 0 / 0.08);
+  --c-hero-veil-top: oklch(0.125 0.038 262 / 0.72);
+  --c-hero-veil-bot: oklch(0.158 0.054 262 / 0.88);
+  --c-wa: oklch(0.755 0.196 150);
+  --c-wa-btn: oklch(0.515 0.152 151);
+  --c-wa-btn-hover: oklch(0.435 0.132 151);
+  --c-shadow-overlay: 0 1.5rem 3.5rem oklch(0.12 0.038 262 / 0.28);
+
+  position: relative;
+  width: 100%;
+  background-color: var(--c-white);
+  color: var(--c-ink);
+  font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  overflow-x: clip;
+}
+
+.clinic-pages-root [hidden] {
+  display: none !important;
+}
+
+.clinic-pages-root :is(h1, h2, h3, h4, p, button, input, textarea, label, a, span) {
+  font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+.clinic-pages-root :where(a, button, input, textarea, [role="tab"]):focus-visible {
+  outline: 0.125rem solid var(--c-gold);
+  outline-offset: 0.125rem;
+}
+
+.clinic-pages-root section[id],
+.clinic-pages-root #formulario-contacto,
+.clinic-pages-root #footer-contacto {
+  scroll-margin-top: 8rem;
+}
+
+.clinic-pages-root .ref-container {
+  width: 100%;
+  max-width: 81.25rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+@media (min-width: 768px) {
+  .clinic-pages-root .ref-container {
+    padding-inline: 1.75rem;
+  }
+}
+
+@media (min-width: 1200px) {
+  .clinic-pages-root .ref-container {
+    padding-inline: 2.25rem;
+  }
+}
+
+.clinic-pages-root .cut-100 {
+  border-radius: 0 0 3.5rem 0;
+  overflow: clip;
+}
+
+.clinic-pages-root .cut-80 {
+  border-radius: 0 0 3rem 0;
+  overflow: clip;
+}
+
+.clinic-pages-root .cut-50 {
+  border-radius: 0 0 2.5rem 0;
+  overflow: clip;
+}
+
+@media (min-width: 768px) {
+  .clinic-pages-root .cut-100 {
+    border-radius: 0 0 6.25rem 0;
+  }
+
+  .clinic-pages-root .cut-80 {
+    border-radius: 0 0 5rem 0;
+  }
+
+  .clinic-pages-root .cut-50 {
+    border-radius: 0 0 3.125rem 0;
+  }
+}
+
+.clinic-pages-root .txt-white {
+  color: var(--c-white);
+}
+.clinic-pages-root .txt-ink {
+  color: var(--c-ink);
+}
+.clinic-pages-root .txt-body {
+  color: var(--c-body);
+}
+.clinic-pages-root .txt-sapphire {
+  color: var(--c-sapphire);
+}
+.clinic-pages-root .txt-muted-light {
+  color: var(--c-muted-light);
+}
+.clinic-pages-root .txt-gold {
+  color: var(--c-gold);
+}
+
+.clinic-pages-root .sec-white {
+  background-color: var(--c-white);
+  color: var(--c-ink);
+}
+
+.clinic-pages-root .sec-night {
+  background-color: var(--c-night);
+  color: var(--c-white);
+}
+
+.clinic-pages-root .sec-soft {
+  background-color: var(--c-surface-soft);
+}
+
+/* Juego bicolor exacto de "Especialidades / Experiencias Exclusivas" */
+.clinic-pages-root .sec-bicolor-night-white {
+  background: linear-gradient(180deg, var(--c-night) 62%, var(--c-white) 38%);
+}
+
+.clinic-pages-root .sec-pad {
+  padding-block: 3.5rem;
+}
+
+.clinic-pages-root .sec-lead {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+@media (min-width: 720px) {
+  .clinic-pages-root .sec-pad {
+    padding-block: 5rem;
+  }
+
+  .clinic-pages-root .sec-lead {
+    font-size: 1.125rem;
+  }
+}
+
+.clinic-pages-root .sec-title {
+  margin: 0;
+  font-size: clamp(1.625rem, 6.2vw, 2rem);
+  line-height: 1.16;
+  font-weight: 800;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+@media (min-width: 768px) {
+  .clinic-pages-root .sec-title {
+    font-size: 2.25rem;
+  }
+}
+
+@media (min-width: 1056px) {
+  .clinic-pages-root .sec-title {
+    font-size: 2.5rem;
+  }
+}
+
+/* Botones principales del sistema */
+.clinic-pages-root .ref-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  height: auto;
+  min-height: 3.25rem;
+  padding: 0.25rem;
+  border-radius: 624.9375rem;
+  background-color: var(--c-night);
+  color: var(--c-white);
+  font-size: 1rem;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  text-decoration: none;
+  border: 0;
+  box-shadow: none;
+  cursor: pointer;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.clinic-pages-root .ref-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 624.9375rem;
+  background-color: var(--c-gold);
+  transform: scaleX(0);
+  transform-origin: left center;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.clinic-pages-root .ref-btn > span:first-child {
+  padding-left: 1rem;
+  padding-right: 0.5rem;
+}
+
+.clinic-pages-root .ref-btn--gold {
+  background-color: var(--c-gold);
+  color: var(--c-abyss);
+}
+
+.clinic-pages-root .ref-btn--gold::after {
+  background-color: var(--c-white);
+}
+
+.clinic-pages-root .ref-btn--wa {
+  background-color: var(--c-wa-btn);
+  color: var(--c-white);
+}
+
+.clinic-pages-root .ref-btn--wa::after {
+  background-color: var(--c-wa-btn-hover);
+}
+
+.clinic-pages-root .ref-btn--wa .ref-btn-circle {
+  background-color: var(--c-white);
+  color: var(--c-wa-btn);
+}
+
+.clinic-pages-root .ref-btn-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 624.9375rem;
+  background-color: var(--c-white);
+  color: var(--c-night);
+  flex-shrink: 0;
+}
+
+/* Portada oscura elegante inspirada en referencia */
+.clinic-pages-root .ref-page-hero {
+  position: relative;
+  background-color: var(--c-night);
+  padding-top: 8rem;
+  padding-bottom: 4rem;
+  text-align: center;
+  overflow: clip;
+  isolation: isolate;
+}
+
+.clinic-pages-root .ref-page-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-position: center center;
+  background-size: cover;
+  pointer-events: none;
+}
+
+.clinic-pages-root .ref-page-hero--faqs::before {
+  background-image:
+    linear-gradient(180deg, var(--c-hero-veil-top) 0%, var(--c-hero-veil-bot) 100%),
+    url("/images/paginas/portada-faqs.webp");
+}
+
+.clinic-pages-root .ref-page-hero--contact::before {
+  background-image:
+    linear-gradient(180deg, var(--c-hero-veil-top) 0%, var(--c-hero-veil-bot) 100%),
+    url("/images/paginas/portada-contactanos.webp");
+}
+
+@media (min-width: 768px) {
+  .clinic-pages-root .ref-page-hero {
+    padding-top: 10.5rem;
+    padding-bottom: 5rem;
+  }
+}
+
+@media (min-width: 1056px) {
+  .clinic-pages-root .ref-page-hero {
+    padding-top: 12rem;
+    padding-bottom: 6rem;
+  }
+}
+
+.clinic-pages-root .ref-page-hero-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+}
+
+.clinic-pages-root .ref-page-h1 {
+  margin: 0;
+  font-size: clamp(2.125rem, 7vw, 3.25rem);
+  line-height: 1.12;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--c-white);
+  text-align: center;
+  text-wrap: balance;
+}
+
+@media (min-width: 1056px) {
+  .clinic-pages-root .ref-page-h1 {
+    font-size: 4.25rem;
+  }
+}
+
+.clinic-pages-root .ref-crumb-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 1.25rem;
+  background-color: var(--c-white);
+  color: var(--c-ink);
+  border-radius: 0 0 1.25rem 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.clinic-pages-root .ref-crumb-pill a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding-inline: 0.5rem;
+  color: var(--c-ink);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.clinic-pages-root .ref-crumb-current {
+  color: var(--c-sapphire);
+  font-weight: 700;
+  padding-right: 0.25rem;
+}
+
+/* Estilos específicos FAQs (sin filtros en celular < 720px; visibles en tablet y desktop) */
+.clinic-pages-root .faq-head-box {
+  max-width: 44rem;
+  margin-inline: auto;
+  margin-bottom: 1.75rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.clinic-pages-root .faq-filter-row {
+  display: none;
+}
+
+@media (min-width: 720px) {
+  .clinic-pages-root .faq-head-box {
+    margin-bottom: 2.5rem;
+  }
+
+  .clinic-pages-root .faq-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+}
+
+.clinic-pages-root .faq-filter-pill {
+  height: auto;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border-radius: 624.9375rem;
+  background-color: var(--c-surface-soft);
+  color: var(--c-ink);
+  border: 0;
+  box-shadow: none;
+  font-size: 0.875rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.clinic-pages-root .faq-filter-check {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 624.9375rem;
+  background-color: var(--c-line-light);
+  color: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.clinic-pages-root .faq-filter-pill[aria-pressed="true"] {
+  background-color: var(--c-night);
+  color: var(--c-white);
+}
+
+.clinic-pages-root .faq-filter-pill[aria-pressed="true"] .faq-filter-check {
+  background-color: var(--c-gold);
+  color: var(--c-abyss);
+}
+
+.clinic-pages-root .faq-accordion-stack {
+  max-width: 56rem;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.clinic-pages-root .faq-card {
+  background-color: var(--c-surface-soft);
+  color: var(--c-ink);
+  border-radius: 0 0 2rem 0;
+  overflow: clip;
+}
+
+.clinic-pages-root .faq-card[data-open="true"] {
+  background-color: var(--c-night);
+  color: var(--c-white);
+  border-radius: 0 0 3rem 0;
+}
+
+.clinic-pages-root .faq-trigger-btn {
+  width: 100%;
+  height: auto;
+  min-height: 4rem;
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background-color: transparent;
+  color: inherit;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  white-space: normal;
+  text-align: left;
+  font-size: 1.0625rem;
+  line-height: 1.35;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (min-width: 768px) {
+  .clinic-pages-root .faq-trigger-btn {
+    padding: 1.5rem 2rem;
+    font-size: 1.125rem;
+  }
+}
+
+.clinic-pages-root .faq-icon-circle {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 624.9375rem;
+  background-color: var(--c-night);
+  color: var(--c-white);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.clinic-pages-root .faq-card[data-open="true"] .faq-icon-circle {
+  background-color: var(--c-gold);
+  color: var(--c-abyss);
+}
+
+.clinic-pages-root .faq-card[data-open="true"] .faq-plus-v {
+  opacity: 0;
+}
+
+.clinic-pages-root .faq-panel-grid {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+}
+
+.clinic-pages-root .faq-card[data-open="true"] .faq-panel-grid {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+
+.clinic-pages-root .faq-panel-inner {
+  min-height: 0;
+  overflow: clip;
+}
+
+.clinic-pages-root .faq-panel-body {
+  padding: 0 1.5rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+@media (min-width: 768px) {
+  .clinic-pages-root .faq-panel-body {
+    padding: 0 2rem 2rem;
+  }
+}
+
+.clinic-pages-root .faq-context-link {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border-radius: 624.9375rem;
+  background-color: var(--c-glass-subtle);
+  color: var(--c-gold);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.clinic-pages-root .faq-support-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+@media (min-width: 864px) {
+  .clinic-pages-root .faq-support-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem;
+  }
+}
+
+.clinic-pages-root .faq-support-card {
+  padding: 1.5rem;
+  background-color: var(--c-surface-soft);
+  color: var(--c-ink);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+@media (min-width: 720px) {
+  .clinic-pages-root .faq-support-card {
+    padding: 2rem;
+  }
+}
+
+/* Estilos específicos Contáctanos (juego --c-white + --c-night) */
+.clinic-pages-root .contact-main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: start;
+}
+
+@media (min-width: 992px) {
+  .clinic-pages-root .contact-main-grid {
+    grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+    gap: 3.5rem;
+  }
+}
+
+.clinic-pages-root .contact-cards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.clinic-pages-root .contact-channel-card {
+  padding: 1.25rem 1.5rem;
+  background-color: var(--c-surface-soft);
+  color: var(--c-ink);
+  border-radius: 0 0 2.5rem 0;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  text-decoration: none;
+}
+
+.clinic-pages-root .contact-icon-badge {
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 624.9375rem;
+  background-color: var(--c-night);
+  color: var(--c-gold);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.clinic-pages-root .contact-form-panel {
+  background-color: var(--c-night);
+  color: var(--c-white);
+  padding: 2rem 1.5rem;
+}
+
+.clinic-pages-root .contact-form-title {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--c-white);
+}
+
+.clinic-pages-root .contact-form-sub {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--c-muted-light);
+}
+
+.clinic-pages-root .contact-form-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+@media (min-width: 576px) {
+  .clinic-pages-root .contact-form-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 720px) {
+  .clinic-pages-root .contact-form-panel {
+    padding: 3rem;
+  }
+
+  .clinic-pages-root .contact-form-title {
+    font-size: 1.875rem;
+  }
+
+  .clinic-pages-root .contact-form-sub {
+    font-size: 1rem;
+  }
+}
+
+.clinic-pages-root .contact-field-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--c-white);
+}
+
+.clinic-pages-root .contact-field-input {
+  width: 100%;
+  height: auto;
+  min-height: 3.25rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background-color: var(--c-white);
+  color: var(--c-ink);
+  border: 0;
+  box-shadow: none;
+  font-size: 1rem;
+}
+
+.clinic-pages-root .contact-field-textarea {
+  width: 100%;
+  min-height: 6.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background-color: var(--c-white);
+  color: var(--c-ink);
+  border: 0;
+  box-shadow: none;
+  font-size: 1rem;
+  resize: vertical;
+}
+
+.clinic-pages-root .contact-field-input::placeholder,
+.clinic-pages-root .contact-field-textarea::placeholder {
+  color: var(--c-body);
+  opacity: 0.75;
+}
+
+.clinic-pages-root .contact-map-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.25rem;
+  margin-bottom: 1.75rem;
+}
+
+@media (min-width: 896px) {
+  .clinic-pages-root .contact-map-header {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+}
+
+.clinic-pages-root .contact-map-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 100%;
+}
+
+.clinic-pages-root .map-seg-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 624.9375rem;
+  background-color: var(--c-glass-subtle);
+  max-width: 100%;
+}
+
+.clinic-pages-root .map-seg-btn {
+  height: auto;
+  min-height: 2.75rem;
+  min-width: 4.5rem;
+  padding: 0.5rem 0.8125rem;
+  border-radius: 624.9375rem;
+  background-color: transparent;
+  color: var(--c-white);
+  border: 0;
+  box-shadow: none;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.clinic-pages-root .contact-map-actions .ref-btn {
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+}
+
+.clinic-pages-root .contact-map-actions .ref-btn > span:first-child {
+  padding-left: 0.875rem;
+  padding-right: 0.25rem;
+}
+
+.clinic-pages-root .contact-map-actions .ref-btn .ref-btn-circle {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+@media (min-width: 720px) {
+  .clinic-pages-root .map-seg-btn {
+    min-width: 5.5rem;
+    padding: 0.5rem 1rem;
+  }
+
+  .clinic-pages-root .contact-map-actions .ref-btn {
+    gap: 0.75rem;
+    font-size: 1rem;
+  }
+
+  .clinic-pages-root .contact-map-actions .ref-btn > span:first-child {
+    padding-left: 1rem;
+    padding-right: 0.5rem;
+  }
+
+  .clinic-pages-root .contact-map-actions .ref-btn .ref-btn-circle {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}
+
+.clinic-pages-root .map-seg-btn[aria-selected="true"] {
+  background-color: var(--c-white);
+  color: var(--c-night);
+}
+
+.clinic-pages-root .contact-map-shell {
+  width: 100%;
+  height: 22rem;
+  background-color: var(--c-surface-soft);
+}
+
+@media (min-width: 768px) {
+  .clinic-pages-root .contact-map-shell {
+    height: 28rem;
+  }
+}
+
+.clinic-pages-root .contact-map-iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+/* Footer de 4 columnas idéntico a Home */
+.clinic-pages-root .ref-main-footer {
+  background-color: var(--c-abyss);
+  color: var(--c-white);
+  padding-top: 4.5rem;
+}
+
+@media (min-width: 1024px) {
+  .clinic-pages-root .ref-main-footer {
+    padding-top: 6rem;
+  }
+}
+
+.clinic-pages-root .ref-footer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+  padding-bottom: 3.5rem;
+}
+
+@media (min-width: 704px) {
+  .clinic-pages-root .ref-footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .clinic-pages-root .ref-footer-grid {
+    grid-template-columns: 1.28fr 0.78fr 1.02fr 1.18fr;
+    gap: 3rem;
+    padding-bottom: 4.5rem;
+  }
+}
+
+.clinic-pages-root .ref-footer-brand-col {
+  max-width: 19rem;
+}
+
+.clinic-pages-root .ref-footer-heading {
+  margin: 0 0 1.5rem 0;
+  font-size: 1.25rem;
+  line-height: 1.25;
+  font-weight: 700;
+  color: var(--c-white);
+}
+
+.clinic-pages-root .ref-footer-link {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  font-size: 1rem;
+  line-height: 1.5;
+  font-weight: 600;
+  color: var(--c-white);
+  text-decoration: none;
+}
+
+.clinic-pages-root .ref-social-btn {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 624.9375rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--c-white);
+  text-decoration: none;
+}
+
+.clinic-pages-root .ref-footer-copy {
+  border-top: 0.0625rem solid var(--c-line-dark);
+  padding-block: 2.25rem;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--c-white);
+}
+
+.clinic-pages-root .ref-bottom-nav {
+  position: sticky;
+  bottom: 0;
+  z-index: 70;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background-color: var(--c-night);
+  padding-block: 0.5rem;
+}
+
+.clinic-pages-root .ref-wa-floating {
+  position: fixed;
+  right: 1rem;
+  bottom: 4.75rem;
+  z-index: 80;
+  width: 3.375rem;
+  height: 3.375rem;
+  border-radius: 624.9375rem;
+  background-color: var(--c-wa);
+  color: var(--c-white);
+  border: 0.125rem solid var(--c-white-rim);
+  box-shadow: var(--c-shadow-overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+@media (min-width: 768px) {
+  .clinic-pages-root .ref-bottom-nav {
+    display: none;
+  }
+
+  .clinic-pages-root .ref-wa-floating {
+    right: 1.5rem;
+    bottom: 1.5rem;
+    width: 3.75rem;
+    height: 3.75rem;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .clinic-pages-root .faq-context-link:hover {
+    background-color: var(--c-glass-hover);
+  }
+
+  .clinic-pages-root .faq-filter-pill:not([aria-pressed="true"]):hover,
+  .clinic-pages-root .faq-card:not([data-open="true"]):hover,
+  .clinic-pages-root .contact-channel-card:hover {
+    background-color: var(--c-line-light);
+    color: var(--c-ink);
+  }
+
+  .clinic-pages-root .faq-trigger-btn:hover {
+    color: inherit;
+    background-color: transparent;
+  }
+
+  .clinic-pages-root .map-seg-btn:not([aria-selected="true"]):hover {
+    background-color: var(--c-glass-hover);
+    color: var(--c-white);
+  }
+
+  .clinic-pages-root .ref-crumb-pill a:hover {
+    color: var(--c-sapphire);
+  }
+
+  .clinic-pages-root .ref-btn:hover {
+    color: var(--c-abyss);
+    background-color: var(--c-night);
+  }
+
+  .clinic-pages-root .ref-btn:hover::after {
+    transform: scaleX(1);
+  }
+
+  .clinic-pages-root .ref-btn--gold:hover {
+    color: var(--c-night);
+    background-color: var(--c-gold);
+  }
+
+  .clinic-pages-root .ref-btn--gold:hover .ref-btn-circle {
+    background-color: var(--c-night);
+    color: var(--c-white);
+  }
+
+  .clinic-pages-root .ref-btn:not(.ref-btn--wa):hover .ref-btn-circle svg {
+    transform: rotate(45deg);
+  }
+
+  .clinic-pages-root .ref-btn--wa:hover {
+    color: var(--c-white);
+    background-color: var(--c-wa-btn);
+  }
+
+  .clinic-pages-root .ref-btn--wa:hover .ref-btn-circle svg {
+    transform: scale(1.08);
+  }
+
+  .clinic-pages-root .ref-footer-link:hover {
+    color: var(--c-gold);
+  }
+
+  .clinic-pages-root .ref-social-btn:hover {
+    color: var(--c-gold);
+    background-color: var(--c-glass-subtle);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .clinic-pages-root .faq-panel-grid {
+    transition:
+      grid-template-rows 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 320ms;
+  }
+
+  .clinic-pages-root .faq-filter-pill,
+  .clinic-pages-root .faq-card,
+  .clinic-pages-root .contact-channel-card,
+  .clinic-pages-root .map-seg-btn,
+  .clinic-pages-root .ref-btn,
+  .clinic-pages-root .ref-btn-circle {
+    transition:
+      color 240ms ease,
+      background-color 240ms ease,
+      transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .clinic-pages-root .ref-btn::after {
+    transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}

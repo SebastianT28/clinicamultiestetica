@@ -81,7 +81,9 @@ export function ServicesShell({
     };
   }, []);
 
-  const headerCtaHref = activeServiceSlug ? "#evaluacion" : "/#contacto";
+  const headerCtaHref = activeServiceSlug
+    ? "#evaluacion"
+    : "/contactanos#formulario-contacto";
   const directWaFloatUrl =
     "https://wa.me/51960928384?text=Buen%20d%C3%ADa,%20deseo%20informaci%C3%B3n%20sobre%20los%20servicios%20de%20la%20Dra.%20Gabriela%20Delgado.";
 
@@ -244,9 +246,14 @@ export function ServicesShell({
                   </Link>
                 </li>
                 <li>
-                  <a href="#footer-contacto" className="ref-footer-link">
+                  <Link href="/faqs" className="ref-footer-link min-w-11">
+                    FAQs
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/contactanos" className="ref-footer-link">
                     Contáctanos
-                  </a>
+                  </Link>
                 </li>
               </ul>
             </div>

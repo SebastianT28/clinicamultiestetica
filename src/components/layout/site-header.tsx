@@ -12,7 +12,12 @@ import {
 } from "@/components/services/services-data";
 import "./site-header.css";
 
-export type ActiveHeaderItem = "servicios" | "quien-soy" | "portafolio";
+export type ActiveHeaderItem =
+  | "servicios"
+  | "quien-soy"
+  | "portafolio"
+  | "faqs"
+  | "contactanos";
 
 interface SiteHeaderProps {
   activeNav?: ActiveHeaderItem;
@@ -28,8 +33,7 @@ export function SiteHeader({
   activeCatalogId,
   activeServiceSlug,
   isHome = false,
-  ctaHref = "/#contacto",
-  contactHref = "#footer-contacto",
+  ctaHref = "/contactanos#formulario-contacto",
 }: SiteHeaderProps) {
   const navSubWrapRef = useRef<HTMLDivElement | null>(null);
   const navSubBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -118,8 +122,6 @@ export function SiteHeader({
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [closeDesktopMenu, desktopSubmenuOpen, mobileMenuOpen]);
-
-  const faqsHref = isHome ? "#faqs" : "/#faqs";
 
   const logoElement = (
     <Image
@@ -349,36 +351,78 @@ export function SiteHeader({
                 Portafolio
               </Link>
 
-              {isHome ? (
-                <a href={faqsHref} className="site-nav-link">
+              {activeNav === "faqs" ? (
+                <a
+                  href="#inicio-pagina"
+                  aria-current="page"
+                  data-active="true"
+                  className="site-nav-link"
+                >
                   FAQs
                 </a>
               ) : (
-                <Link href={faqsHref} className="site-nav-link">
+                <Link
+                  href="/faqs"
+                  data-active="false"
+                  className="site-nav-link"
+                >
                   FAQs
                 </Link>
               )}
 
-              <a href={contactHref} className="site-nav-link">
-                Contáctanos
-              </a>
+              {activeNav === "contactanos" ? (
+                <a
+                  href="#inicio-pagina"
+                  aria-current="page"
+                  data-active="true"
+                  className="site-nav-link"
+                >
+                  Contáctanos
+                </a>
+              ) : (
+                <Link
+                  href="/contactanos"
+                  data-active="false"
+                  className="site-nav-link"
+                >
+                  Contáctanos
+                </Link>
+              )}
             </div>
 
-            <a id="hdr-cta-btn" href={ctaHref} className="site-header-cta">
-              <span className="uppercase">Agendar Cita</span>
-              <span className="site-cta-circle" aria-hidden="true">
-                <svg
-                  className="size-3.5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                >
-                  <path d="M7 17 17 7" />
-                  <path d="M8 7h9v9" />
-                </svg>
-              </span>
-            </a>
+            {ctaHref.startsWith("/") ? (
+              <Link id="hdr-cta-btn" href={ctaHref} className="site-header-cta">
+                <span className="uppercase">Agendar Cita</span>
+                <span className="site-cta-circle" aria-hidden="true">
+                  <svg
+                    className="size-3.5"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                  >
+                    <path d="M7 17 17 7" />
+                    <path d="M8 7h9v9" />
+                  </svg>
+                </span>
+              </Link>
+            ) : (
+              <a id="hdr-cta-btn" href={ctaHref} className="site-header-cta">
+                <span className="uppercase">Agendar Cita</span>
+                <span className="site-cta-circle" aria-hidden="true">
+                  <svg
+                    className="size-3.5"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                  >
+                    <path d="M7 17 17 7" />
+                    <path d="M8 7h9v9" />
+                  </svg>
+                </span>
+              </a>
+            )}
           </nav>
 
           <Button
@@ -529,31 +573,47 @@ export function SiteHeader({
             Portafolio
           </Link>
 
-          {isHome ? (
+          {activeNav === "faqs" ? (
             <a
-              href={faqsHref}
+              href="#inicio-pagina"
               onClick={closeAllMenus}
+              aria-current="page"
+              data-active="true"
               className="site-mob-nav-link"
             >
               FAQs
             </a>
           ) : (
             <Link
-              href={faqsHref}
+              href="/faqs"
               onClick={closeAllMenus}
+              data-active="false"
               className="site-mob-nav-link"
             >
               FAQs
             </Link>
           )}
 
-          <a
-            href={contactHref}
-            onClick={closeAllMenus}
-            className="site-mob-nav-link font-semibold"
-          >
-            Contáctanos
-          </a>
+          {activeNav === "contactanos" ? (
+            <a
+              href="#inicio-pagina"
+              onClick={closeAllMenus}
+              aria-current="page"
+              data-active="true"
+              className="site-mob-nav-link font-semibold"
+            >
+              Contáctanos
+            </a>
+          ) : (
+            <Link
+              href="/contactanos"
+              onClick={closeAllMenus}
+              data-active="false"
+              className="site-mob-nav-link font-semibold"
+            >
+              Contáctanos
+            </Link>
+          )}
         </div>
       </div>
     </header>

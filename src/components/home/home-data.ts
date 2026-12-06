@@ -309,8 +309,8 @@ export const HOME_FOOTER_MENU: readonly { href: string; label: string }[] = [
   { href: "#especialidades", label: "Servicios" },
   { href: "/quien-soy", label: "¿Quién soy?" },
   { href: "/portafolio", label: "Portafolio" },
-  { href: "#faqs", label: "FAQs" },
-  { href: "#contacto", label: "Contáctanos" },
+  { href: "/faqs", label: "FAQs" },
+  { href: "/contactanos", label: "Contáctanos" },
 ];
 
 export const HOME_FOOTER_SERVICES: readonly {

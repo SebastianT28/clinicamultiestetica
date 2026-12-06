@@ -1257,14 +1257,14 @@ export function AboutView() {
                   </Link>
                 </li>
                 <li>
-                  <a href="#visor-anatomico" className="ref-footer-link">
-                    Especialización
-                  </a>
+                  <Link href="/faqs" className="ref-footer-link min-w-11">
+                    FAQs
+                  </Link>
                 </li>
                 <li>
-                  <a href="#evaluacion" className="ref-footer-link">
-                    Agendar Cita
-                  </a>
+                  <Link href="/contactanos" className="ref-footer-link">
+                    Contáctanos
+                  </Link>
                 </li>
               </ul>
             </div>
