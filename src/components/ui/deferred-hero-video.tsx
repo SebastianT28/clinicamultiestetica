@@ -20,11 +20,8 @@ interface DeferredHeroVideoProps {
   mobileSrc: string;
   className?: string;
   targetOpacity?: number;
+  initialStartTime?: number;
   onTimeUpdate?: React.ReactEventHandler<HTMLVideoElement>;
-}
-
-interface NetworkInformationLike {
-  saveData?: boolean;
 }
 
 export const DeferredHeroVideo = forwardRef<
@@ -37,41 +34,14 @@ export const DeferredHeroVideo = forwardRef<
     mobileSrc,
     className,
     targetOpacity = 1,
+    initialStartTime = 0.48,
     onTimeUpdate,
   },
   ref
 ) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const activatedRef = useRef(false);
-  const pendingSeekFnRef = useRef<((currentTime: number) => number) | null>(
-    null
-  );
-  const [activeSrc, setActiveSrc] = useState<string | undefined>(undefined);
-  const [isReadyToShow, setIsReadyToShow] = useState(false);
-
-  const pickResponsiveSrc = useCallback(() => {
-    if (typeof window === "undefined") return desktopSrc;
-    return window.innerWidth < 768 ? mobileSrc : desktopSrc;
-  }, [desktopSrc, mobileSrc]);
-
-  const activateVideo = useCallback(
-    (forceEvenOnDataSaver = false) => {
-      if (activatedRef.current) return;
-
-      if (!forceEvenOnDataSaver && typeof window !== "undefined") {
-        const conn = (
-          navigator as Navigator & { connection?: NetworkInformationLike }
-        ).connection;
-        if (conn?.saveData) {
-          return;
-        }
-      }
-
-      activatedRef.current = true;
-      setActiveSrc(pickResponsiveSrc());
-    },
-    [pickResponsiveSrc]
-  );
+  const initialSeekDoneRef = useRef(false);
+  const [isVisible, setIsVisible] = useState(false);
 
   useImperativeHandle(
     ref,
@@ -79,157 +49,88 @@ export const DeferredHeroVideo = forwardRef<
       getVideoElement: () => videoRef.current,
       seekAndPlay: (getNextTime) => {
         const vid = videoRef.current;
-        if (!activatedRef.current || !vid || !activeSrc) {
-          pendingSeekFnRef.current = getNextTime;
-          activateVideo(true);
-          return;
-        }
+        if (!vid) return;
+        initialSeekDoneRef.current = true;
         if (vid.readyState >= 1) {
           vid.currentTime = getNextTime(vid.currentTime);
-        } else {
-          pendingSeekFnRef.current = getNextTime;
         }
+        vid.defaultMuted = true;
         vid.muted = true;
         vid.play().catch(() => {});
       },
     }),
-    [activateVideo, activeSrc]
+    []
   );
 
-  // Desktop (>= 768px): auto-start 120ms after first frame.
-  // Mobile (< 768px): auto-start immediately on first touch/scroll OR automatically 2.6s after window load
-  // so mobile CPUs finish React hydration & LCP paint without video-decode TBT contention.
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    let timerId: number | null = null;
-    let rafId = 0;
-    let cleanedUp = false;
-
-    const isMobileViewport = window.innerWidth < 768;
-
-    if (!isMobileViewport) {
-      rafId = window.requestAnimationFrame(() => {
-        timerId = window.setTimeout(() => {
-          if (!cleanedUp) activateVideo(false);
-        }, 120);
-      });
-      return () => {
-        cleanedUp = true;
-        window.cancelAnimationFrame(rafId);
-        if (timerId !== null) window.clearTimeout(timerId);
-      };
+  const revealIfAligned = useCallback(() => {
+    const vid = videoRef.current;
+    if (!vid) return;
+    if (initialSeekDoneRef.current || vid.currentTime >= initialStartTime - 0.05) {
+      setIsVisible(true);
     }
+  }, [initialStartTime]);
 
-    const triggerMobile = () => {
-      if (cleanedUp) return;
-      cleanupMobileListeners();
-      activateVideo(false);
-    };
-
-    const cleanupMobileListeners = () => {
-      if (timerId !== null) {
-        window.clearTimeout(timerId);
-        timerId = null;
-      }
-      window.removeEventListener("touchstart", triggerMobile);
-      window.removeEventListener("touchmove", triggerMobile);
-      window.removeEventListener("pointerdown", triggerMobile);
-      window.removeEventListener("scroll", triggerMobile);
-    };
-
-    const scheduleMobileAutoStart = () => {
-      if (cleanedUp) return;
-      window.addEventListener("touchstart", triggerMobile, {
-        once: true,
-        passive: true,
-      });
-      window.addEventListener("touchmove", triggerMobile, {
-        once: true,
-        passive: true,
-      });
-      window.addEventListener("pointerdown", triggerMobile, {
-        once: true,
-        passive: true,
-      });
-      window.addEventListener("scroll", triggerMobile, {
-        once: true,
-        passive: true,
-      });
-      timerId = window.setTimeout(triggerMobile, 3300);
-    };
-
-    if (document.readyState === "complete") {
-      scheduleMobileAutoStart();
-    } else {
-      window.addEventListener("load", scheduleMobileAutoStart, { once: true });
-    }
-
-    return () => {
-      cleanedUp = true;
-      window.removeEventListener("load", scheduleMobileAutoStart);
-      cleanupMobileListeners();
-    };
-  }, [activateVideo]);
-
-  // Ensure muted autoplay kicks off reliably across Chrome, Safari, Edge, iOS, and Android
   useEffect(() => {
-    if (!activeSrc) return;
     const vid = videoRef.current;
     if (!vid) return;
 
     vid.defaultMuted = true;
     vid.muted = true;
     vid.playsInline = true;
-    vid.load();
 
-    const applySeekAndPlay = () => {
+    const syncInitialFrameAndPlay = () => {
       vid.defaultMuted = true;
       vid.muted = true;
-      if (pendingSeekFnRef.current && vid.readyState >= 1) {
-        const fn = pendingSeekFnRef.current;
-        pendingSeekFnRef.current = null;
-        vid.currentTime = fn(vid.currentTime);
+      if (!initialSeekDoneRef.current && vid.readyState >= 1) {
+        initialSeekDoneRef.current = true;
+        if (vid.currentTime < initialStartTime - 0.05) {
+          try {
+            vid.currentTime = initialStartTime;
+          } catch {
+            // ignore if seekable range not ready yet
+          }
+        }
       }
-      const playPromise = vid.play();
-      if (playPromise && typeof playPromise.catch === "function") {
-        playPromise.catch(() => {});
+      if (vid.paused) {
+        const p = vid.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(() => {});
+        }
+      }
+      if (vid.readyState >= 2) {
+        setIsVisible(true);
       }
     };
 
-    applySeekAndPlay();
-    vid.addEventListener("loadedmetadata", applySeekAndPlay, { once: true });
-    vid.addEventListener("canplay", applySeekAndPlay, { once: true });
+    syncInitialFrameAndPlay();
+    vid.addEventListener("loadedmetadata", syncInitialFrameAndPlay);
+    vid.addEventListener("canplay", syncInitialFrameAndPlay);
 
     return () => {
-      vid.removeEventListener("loadedmetadata", applySeekAndPlay);
-      vid.removeEventListener("canplay", applySeekAndPlay);
+      vid.removeEventListener("loadedmetadata", syncInitialFrameAndPlay);
+      vid.removeEventListener("canplay", syncInitialFrameAndPlay);
     };
-  }, [activeSrc]);
-
-  const markReady = useCallback(() => {
-    setIsReadyToShow(true);
-  }, []);
+  }, [initialStartTime]);
 
   return (
     <video
       ref={videoRef}
       id={id}
-      src={activeSrc}
-      autoPlay={Boolean(activeSrc)}
+      autoPlay
       muted
       loop
       playsInline
-      preload={activeSrc ? "auto" : "none"}
+      preload="auto"
       aria-hidden="true"
-      onLoadedData={markReady}
-      onCanPlay={markReady}
-      onPlaying={markReady}
+      onSeeked={revealIfAligned}
+      onCanPlay={revealIfAligned}
+      onPlaying={revealIfAligned}
       onTimeUpdate={onTimeUpdate}
-      style={{
-        opacity: isReadyToShow ? targetOpacity : 0,
-      }}
+      style={{ opacity: isVisible ? targetOpacity : 0 }}
       className={className}
-    />
+    >
+      <source src={mobileSrc} media="(max-width: 767px)" type="video/mp4" />
+      <source src={desktopSrc} type="video/mp4" />
+    </video>
   );
 });

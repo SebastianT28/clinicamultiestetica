@@ -299,12 +299,13 @@ export function AboutView() {
           className="ref-page-header"
         >
           <Image
-            src="/images/quien-soy/portada-quien-soy-poster.jpg"
+            src="/images/quien-soy/portada-quien-soy-frame0.webp"
             alt="Resultado de armonía y cirugía maxilofacial en pacientes de la Dra. Gabriela Delgado Silva"
             width={1280}
             height={720}
             preload
             fetchPriority="high"
+            quality={90}
             sizes="100vw"
             className="about-hero-media"
           />

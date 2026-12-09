@@ -480,13 +480,14 @@ export function HomeView() {
           className="ref-hero"
         >
           <Image
-            src="/images/doctora/dra-hero-1.jpg"
-            alt="Dra. Gabriela Delgado Silva, cirujana facial y maxilofacial en Arequipa"
+            src="/images/home/portada-home-frame0.webp"
+            alt="Portada quirúrgica de Clínica Multiestética · Dra. Gabriela Delgado Silva en Arequipa"
             fill
             preload
             fetchPriority="high"
+            quality={90}
             sizes="100vw"
-            className="object-cover object-top select-none"
+            className="object-cover select-none"
           />
           <DeferredHeroVideo
             ref={heroVideoRef}
