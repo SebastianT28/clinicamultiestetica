@@ -1,0 +1,34 @@
+/* ==========================================================================
+   PUNTERO DORADO GLOBAL PERSISTENTE (SOLO ESCRITORIO CON PUNTERO FINO)
+   Montado una sola vez en RootLayout para no congelarse ni reiniciarse
+   al navegar entre páginas, tocar iframes o salir de la ventana.
+   ========================================================================== */
+
+.magic-cursor-dot {
+  display: none;
+}
+
+@media (min-width: 1056px) and (hover: hover) and (pointer: fine) {
+  .magic-cursor-dot {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 624.9375rem;
+    background-color: var(--cm-gold);
+    pointer-events: none;
+    user-select: none;
+    z-index: 9999;
+    display: block;
+    opacity: 0;
+    will-change: transform, opacity;
+    transition: opacity 160ms ease-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .magic-cursor-dot {
+    display: none;
+  }
+}

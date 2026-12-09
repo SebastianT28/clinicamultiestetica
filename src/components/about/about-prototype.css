@@ -1120,7 +1120,7 @@
   box-shadow: none;
 }
 
-.about-ref-root .anatomy-hotspot[aria-selected="true"] {
+.about-ref-root .anatomy-hotspot[aria-pressed="true"] {
   background-color: var(--c-gold);
   color: var(--c-abyss);
   transform: translate(-50%, -50%) scale(1.08);
@@ -1377,25 +1377,7 @@
   overflow: clip;
 }
 
-.about-ref-root .magic-cursor-dot {
-  display: none;
-}
-
 @media (hover: hover) and (pointer: fine) {
-  .about-ref-root .magic-cursor-dot {
-    position: fixed;
-    left: 0;
-    top: 0;
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 624.9375rem;
-    background-color: var(--c-gold);
-    pointer-events: none;
-    z-index: 140;
-    display: block;
-    opacity: 0;
-  }
-
   .about-ref-root .nav-top-link:hover {
     opacity: 0.82;
     background-color: transparent;
@@ -1434,7 +1416,7 @@
     color: var(--c-white);
   }
 
-  .about-ref-root .anatomy-hotspot:not([aria-selected="true"]):hover {
+  .about-ref-root .anatomy-hotspot:not([aria-pressed="true"]):hover {
     background-color: var(--c-navy);
     border-color: var(--c-gold);
     color: var(--c-white);

@@ -71,7 +71,8 @@ export function ServiceDetailView({ service }: ServiceDetailViewProps) {
           src={catMeta.bannerSrc}
           alt={service.name}
           fill
-          priority
+          preload
+          fetchPriority="high"
           sizes="100vw"
           className="ref-page-header-img"
         />
@@ -133,8 +134,8 @@ export function ServiceDetailView({ service }: ServiceDetailViewProps) {
                 src={service.imageSrc}
                 alt={`${service.name} en Clínica Multiestética`}
                 fill
-                priority
-                sizes="(min-width: 992px) 50vw, 100vw"
+                loading="eager"
+                sizes="(min-width: 1280px) 580px, (min-width: 992px) 48vw, 94vw"
                 className="catalog-card-img"
               />
             </div>

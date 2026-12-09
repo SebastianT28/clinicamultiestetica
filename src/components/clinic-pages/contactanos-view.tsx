@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { SiteHeader } from "@/components/layout/site-header";
 import { Button } from "@/components/ui/button";
+import { DeferredMapFrame } from "@/components/ui/deferred-map-frame";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -71,6 +73,16 @@ export function ContactanosView() {
           aria-label="Encabezado de contacto"
           className="ref-page-hero ref-page-hero--contact"
         >
+          <Image
+            src="/images/paginas/portada-contactanos.webp"
+            alt=""
+            fill
+            preload
+            fetchPriority="high"
+            sizes="100vw"
+            className="ref-page-hero-bg"
+          />
+          <div className="ref-page-hero-veil" aria-hidden="true" />
           <div className="ref-container">
             <div className="ref-page-hero-box">
               <h1 className="ref-page-h1">Contáctanos</h1>
@@ -359,16 +371,13 @@ export function ContactanosView() {
               </div>
             </div>
 
-            <div className="contact-map-shell cut-100">
-              <iframe
-                id="contact-gmap-frame"
-                title="Mapa interactivo de Clínica Multiestética en Urb. León XIII K-8, Cayma, Arequipa"
-                src={activeMapSrc}
-                allowFullScreen
-                referrerPolicy="no-referrer-when-downgrade"
-                className="contact-map-iframe"
-              />
-            </div>
+            <DeferredMapFrame
+              id="contact-gmap-frame"
+              wrapperClassName="contact-map-shell cut-100"
+              title="Mapa interactivo de Clínica Multiestética en Urb. León XIII K-8, Cayma, Arequipa"
+              src={activeMapSrc}
+              className="contact-map-iframe"
+            />
           </div>
         </section>
       </main>

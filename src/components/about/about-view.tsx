@@ -6,6 +6,10 @@ import Link from "next/link";
 import { MobileSmartDock } from "@/components/layout/mobile-smart-dock";
 import { SiteHeader } from "@/components/layout/site-header";
 import { Button } from "@/components/ui/button";
+import {
+  DeferredHeroVideo,
+  type DeferredHeroVideoHandle,
+} from "@/components/ui/deferred-hero-video";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SERVICE_CATALOGS } from "@/components/services/services-data";
@@ -158,11 +162,10 @@ const FOOTER_FEATURED_SERVICES = [
 ] as const;
 
 export function AboutView() {
-  const heroVideoRef = useRef<HTMLVideoElement | null>(null);
+  const heroVideoRef = useRef<DeferredHeroVideoHandle | null>(null);
   const bioTrackRef = useRef<HTMLDivElement | null>(null);
   const bioCardRefs = useRef<(HTMLElement | null)[]>([]);
   const sigPathRef = useRef<SVGPathElement | null>(null);
-  const cursorDotRef = useRef<HTMLDivElement | null>(null);
 
   const [heroScene, setHeroScene] = useState<"1 / 2" | "2 / 2">("1 / 2");
   const [activeBioIdx, setActiveBioIdx] = useState(0);
@@ -176,7 +179,7 @@ export function AboutView() {
 
   // Respeto a prefers-reduced-motion en el video de portada
   useEffect(() => {
-    const vid = heroVideoRef.current;
+    const vid = heroVideoRef.current?.getVideoElement();
     if (!vid) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       vid.pause();
@@ -233,61 +236,10 @@ export function AboutView() {
     };
   }, []);
 
-  // Seguidor puntual sutil en escritorio
-  useEffect(() => {
-    const cursorEl = cursorDotRef.current;
-    if (
-      !cursorEl ||
-      !window.matchMedia("(hover: hover) and (pointer: fine)").matches ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return;
-    }
-
-    let tx = -40;
-    let ty = -40;
-    let cx = -40;
-    let cy = -40;
-    let active = false;
-    let rafId = 0;
-
-    const onMove = (e: PointerEvent) => {
-      tx = e.clientX;
-      ty = e.clientY;
-      if (!active) {
-        cx = tx;
-        cy = ty;
-        active = true;
-        cursorEl.style.opacity = "0.85";
-      }
-    };
-
-    window.addEventListener("pointermove", onMove, { passive: true });
-    const loop = () => {
-      if (active) {
-        cx += (tx - cx) * 0.15;
-        cy += (ty - cy) * 0.15;
-        cursorEl.style.transform = `translate3d(${(cx - 4) / 16}rem, ${(cy - 4) / 16}rem, 0)`;
-      }
-      rafId = requestAnimationFrame(loop);
-    };
-    rafId = requestAnimationFrame(loop);
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener("pointermove", onMove);
-    };
-  }, []);
-
   const toggleHeroScene = () => {
-    const vid = heroVideoRef.current;
-    if (!vid) return;
-    if (vid.currentTime < ABOUT_HERO_SPLIT_TIME) {
-      vid.currentTime = ABOUT_HERO_SPLIT_TIME + 0.08;
-    } else {
-      vid.currentTime = 0.08;
-    }
-    vid.play().catch(() => { });
+    heroVideoRef.current?.seekAndPlay((cur) =>
+      cur < ABOUT_HERO_SPLIT_TIME ? ABOUT_HERO_SPLIT_TIME + 0.08 : 0.08
+    );
   };
 
   const selectBioChapter = (idx: number, scrollTarget = false) => {
@@ -360,20 +312,16 @@ export function AboutView() {
             alt="Resultado de armonía y cirugía maxilofacial en pacientes de la Dra. Gabriela Delgado Silva"
             width={1280}
             height={720}
-            priority
+            preload
+            fetchPriority="high"
             sizes="100vw"
             className="about-hero-media"
           />
-          <video
+          <DeferredHeroVideo
             ref={heroVideoRef}
             id="about-hero-video"
-            src="/videos/video-portada-quien-soy-maxilofacial.mp4"
-            poster="/images/quien-soy/portada-quien-soy-poster.jpg"
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="auto"
+            desktopSrc="/videos/video-portada-quien-soy-maxilofacial.mp4"
+            mobileSrc="/videos/video-portada-quien-soy-maxilofacial-mobile.mp4"
             onTimeUpdate={(e) => {
               const nextScene =
                 e.currentTarget.currentTime < ABOUT_HERO_SPLIT_TIME
@@ -858,9 +806,8 @@ export function AboutView() {
                     key={z.idx}
                     type="button"
                     variant="ghost"
-                    role="tab"
                     data-zone-pin={z.idx}
-                    aria-selected={activeZoneIdx === z.idx}
+                    aria-pressed={activeZoneIdx === z.idx}
                     aria-label={z.pinLabel}
                     onPointerDown={() => setActiveZoneIdx(z.idx)}
                     onClick={() => setActiveZoneIdx(z.idx)}
@@ -1347,13 +1294,6 @@ export function AboutView() {
       <MobileSmartDock
         activeSection="quien-soy"
         bookingFormHref="#evaluacion"
-      />
-
-      <div
-        ref={cursorDotRef}
-        id="magic-cursor-dot"
-        className="magic-cursor-dot"
-        aria-hidden="true"
       />
     </div>
   );

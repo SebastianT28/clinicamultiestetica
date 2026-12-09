@@ -7,6 +7,11 @@ import { MobileSmartDock } from "@/components/layout/mobile-smart-dock";
 import { SiteHeader } from "@/components/layout/site-header";
 import { getServiceHrefByName } from "@/components/services/services-data";
 import { Button } from "@/components/ui/button";
+import {
+  DeferredHeroVideo,
+  type DeferredHeroVideoHandle,
+} from "@/components/ui/deferred-hero-video";
+import { DeferredMapFrame } from "@/components/ui/deferred-map-frame";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
@@ -210,12 +215,11 @@ const GMAP_BASE_QUERY =
 
 export function HomeView() {
   const rootRef = useRef<HTMLDivElement | null>(null);
-  const heroVideoRef = useRef<HTMLVideoElement | null>(null);
+  const heroVideoRef = useRef<DeferredHeroVideoHandle | null>(null);
   const svcViewportRef = useRef<HTMLDivElement | null>(null);
   const svcTrackRef = useRef<HTMLDivElement | null>(null);
   const parallaxSectionRef = useRef<HTMLElement | null>(null);
   const parallaxImgWrapRef = useRef<HTMLDivElement | null>(null);
-  const cursorDotRef = useRef<HTMLDivElement | null>(null);
 
   const [animReady, setAnimReady] = useState(false);
 
@@ -346,7 +350,7 @@ export function HomeView() {
       "(prefers-reduced-motion: reduce)"
     ).matches;
     if (reducedMotion) {
-      heroVideoRef.current?.pause();
+      heroVideoRef.current?.getVideoElement()?.pause();
       return;
     }
 
@@ -395,68 +399,26 @@ export function HomeView() {
 
     if (counterBox) counterObserver.observe(counterBox);
 
-    let cursorRaf = 0;
-    const cursorEl = cursorDotRef.current;
-    let cleanupPointer: (() => void) | null = null;
-
-    if (
-      cursorEl &&
-      window.matchMedia("(hover: hover) and (pointer: fine)").matches
-    ) {
-      let targetX = -40;
-      let targetY = -40;
-      let curX = -40;
-      let curY = -40;
-      let active = false;
-
-      const onMove = (e: PointerEvent) => {
-        targetX = e.clientX;
-        targetY = e.clientY;
-        if (!active) {
-          curX = targetX;
-          curY = targetY;
-          active = true;
-          cursorEl.style.opacity = "0.85";
-        }
-      };
-
-      window.addEventListener("pointermove", onMove, { passive: true });
-      cleanupPointer = () => window.removeEventListener("pointermove", onMove);
-
-      const renderCursor = () => {
-        if (active) {
-          curX += (targetX - curX) * 0.15;
-          curY += (targetY - curY) * 0.15;
-          cursorEl.style.transform = `translate3d(${curX - 4}px, ${curY - 4}px, 0)`;
-        }
-        cursorRaf = requestAnimationFrame(renderCursor);
-      };
-      cursorRaf = requestAnimationFrame(renderCursor);
-    }
-
     return () => {
       cancelAnimationFrame(readyRaf);
-      cancelAnimationFrame(cursorRaf);
-      cleanupPointer?.();
       revealObserver.disconnect();
       counterObserver.disconnect();
     };
   }, []);
 
   const toggleHeroChapter = () => {
-    const vid = heroVideoRef.current;
-    if (!vid) return;
-    const nextTime =
-      vid.currentTime < SPLIT_VIDEO_TIME ? SPLIT_VIDEO_TIME + 0.08 : 0.05;
+    const controller = heroVideoRef.current;
+    if (!controller) return;
+    const computeNext = (cur: number) =>
+      cur < SPLIT_VIDEO_TIME ? SPLIT_VIDEO_TIME + 0.08 : 0.05;
+
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      vid.currentTime = nextTime;
-      vid.play().catch(() => { });
+      controller.seekAndPlay(computeNext);
       return;
     }
     setHeroVideoOpacity(0.32);
     setTimeout(() => {
-      vid.currentTime = nextTime;
-      vid.play().catch(() => { });
+      controller.seekAndPlay(computeNext);
       requestAnimationFrame(() => setHeroVideoOpacity(1));
     }, 220);
   };
@@ -522,20 +484,17 @@ export function HomeView() {
             src="/images/doctora/dra-hero-1.jpg"
             alt="Dra. Gabriela Delgado Silva, cirujana facial y maxilofacial en Arequipa"
             fill
-            priority
+            preload
+            fetchPriority="high"
             sizes="100vw"
             className="object-cover object-top select-none"
           />
-          <video
+          <DeferredHeroVideo
             ref={heroVideoRef}
             id="hero-bg-video"
-            src="/videos/video-portada-bucle-01-05.mp4"
-            poster="/images/doctora/dra-hero-1.jpg"
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="auto"
+            desktopSrc="/videos/video-portada-bucle-01-05.mp4"
+            mobileSrc="/videos/video-portada-bucle-01-05-mobile.mp4"
+            targetOpacity={heroVideoOpacity}
             onTimeUpdate={(e) => {
               const nextChap =
                 e.currentTarget.currentTime < SPLIT_VIDEO_TIME
@@ -543,7 +502,6 @@ export function HomeView() {
                   : "2 / 2";
               setHeroChapter((prev) => (prev === nextChap ? prev : nextChap));
             }}
-            style={{ opacity: heroVideoOpacity }}
             className="hero-video-fade absolute inset-0 w-full h-full object-cover select-none"
           />
           <div className="ref-hero-veil absolute inset-0 pointer-events-none" />
@@ -791,9 +749,9 @@ export function HomeView() {
                       <span className="gold-soft-icon w-12 h-12 rounded-full flex items-center justify-center shrink-0">
                         {renderAboutBadgeIcon(badge.icon)}
                       </span>
-                      <h3 className="m-0 text-base font-bold txt-ink">
+                      <h2 className="m-0 text-base font-bold txt-ink">
                         {badge.label}
-                      </h3>
+                      </h2>
                     </div>
                   ))}
                 </div>
@@ -1331,10 +1289,7 @@ export function HomeView() {
               document
                 .getElementById("inicio")
                 ?.scrollIntoView({ behavior: "smooth" });
-              if (heroVideoRef.current) {
-                heroVideoRef.current.currentTime = 0.05;
-                heroVideoRef.current.play().catch(() => { });
-              }
+              heroVideoRef.current?.seekAndPlay(() => 0.05);
             }}
             className="play-ripple-btn"
           >
@@ -1408,18 +1363,14 @@ export function HomeView() {
                 </div>
               </div>
 
-              <div className="clinic-map-minimal cut-100 wow-up">
-                <iframe
-                  id="clinic-gmap-iframe"
-                  style={{ opacity: mapFading ? 0.45 : 1 }}
-                  className="clinic-gmap-frame"
-                  title="Mapa interactivo de Google Maps de Clínica Multiestética en Urb. León XIII K-8, Cayma, Arequipa"
-                  src={gmapEmbedSrc}
-                  loading="lazy"
-                  allowFullScreen
-                  referrerPolicy="no-referrer-when-downgrade"
-                />
-              </div>
+              <DeferredMapFrame
+                id="clinic-gmap-iframe"
+                wrapperClassName="clinic-map-minimal cut-100 wow-up"
+                style={{ opacity: mapFading ? 0.45 : 1 }}
+                className="clinic-gmap-frame"
+                title="Mapa interactivo de Google Maps de Clínica Multiestética en Urb. León XIII K-8, Cayma, Arequipa"
+                src={gmapEmbedSrc}
+              />
             </div>
 
             <div id="faqs" className="ref-two-col pt-12 faqs-top-border">
@@ -1820,13 +1771,6 @@ export function HomeView() {
 
       {/* DOCK MÓVIL INTELIGENTE + WHATSAPP FLOTANTE EN ESCRITORIO */}
       <MobileSmartDock activeSection="home" bookingFormHref="#contacto" />
-
-      <div
-        ref={cursorDotRef}
-        id="magic-cursor-dot"
-        className="magic-cursor-dot"
-        aria-hidden="true"
-      />
     </div>
   );
 }

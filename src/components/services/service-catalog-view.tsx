@@ -23,7 +23,8 @@ export function ServiceCatalogView({ catalogId }: ServiceCatalogViewProps) {
           src={meta.bannerSrc}
           alt={meta.bannerAlt}
           fill
-          priority
+          preload
+          fetchPriority="high"
           sizes="100vw"
           className="ref-page-header-img"
         />
@@ -70,8 +71,8 @@ export function ServiceCatalogView({ catalogId }: ServiceCatalogViewProps) {
                     src={item.imageSrc}
                     alt={item.name}
                     fill
-                    priority={idx < 3}
-                    sizes="(min-width: 1024px) 33vw, (min-width: 704px) 50vw, 100vw"
+                    loading={idx < 2 ? "eager" : "lazy"}
+                    sizes="(min-width: 1280px) 400px, (min-width: 1024px) 31vw, (min-width: 704px) 48vw, 94vw"
                     className="catalog-card-img"
                   />
                   <div className="catalog-card-wash">

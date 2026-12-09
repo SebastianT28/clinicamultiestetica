@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ClinicPageFooter } from "@/components/clinic-pages/clinic-page-footer";
 import "@/components/clinic-pages/clinic-pages.css";
@@ -15,6 +16,14 @@ export default function NotFound() {
           aria-label="Página no encontrada"
           className="ref-page-hero ref-page-hero--faqs"
         >
+          <Image
+            src="/images/paginas/portada-faqs.webp"
+            alt=""
+            fill
+            sizes="100vw"
+            className="ref-page-hero-bg"
+          />
+          <div className="ref-page-hero-veil" aria-hidden="true" />
           <div className="ref-container">
             <div className="ref-page-hero-box">
               <h1 className="ref-page-h1">Página No Encontrada</h1>

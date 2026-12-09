@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Outfit } from "next/font/google";
 import "./globals.css";
+import { MagicCursorDot } from "@/components/layout/magic-cursor-dot";
 import { SITE_CONFIG } from "@/config/site";
 import { AppInteractionProvider } from "@/lib/i18n-context";
 
@@ -9,7 +10,7 @@ const outfit = Outfit({
   subsets: ["latin"],
   weight: ["500", "600", "700", "800"],
   display: "swap",
-  preload: true,
+  preload: false,
 });
 
 const inter = Inter({
@@ -101,6 +102,7 @@ export default function RootLayout({
       <body className="flex min-h-full flex-col font-sans">
         <AppInteractionProvider>
           <div className="flex-1">{children}</div>
+          <MagicCursorDot />
         </AppInteractionProvider>
       </body>
     </html>

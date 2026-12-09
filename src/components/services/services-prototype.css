@@ -1313,25 +1313,7 @@
   overflow: clip;
 }
 
-.services-ref-root .magic-cursor-dot {
-  display: none;
-}
-
 @media (hover: hover) and (pointer: fine) {
-  .services-ref-root .magic-cursor-dot {
-    position: fixed;
-    left: 0;
-    top: 0;
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 624.9375rem;
-    background-color: var(--c-gold);
-    pointer-events: none;
-    z-index: 140;
-    display: block;
-    opacity: 0;
-  }
-
   .services-ref-root .nav-top-link:hover {
     opacity: 0.78;
     background-color: transparent;
@@ -1496,10 +1478,6 @@
   .services-ref-root *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
-  }
-
-  .services-ref-root .magic-cursor-dot {
-    display: none !important;
   }
 }
 

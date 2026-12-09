@@ -275,26 +275,24 @@
   isolation: isolate;
 }
 
-.clinic-pages-root .ref-page-hero::before {
-  content: "";
+.clinic-pages-root .ref-page-hero-bg {
+  object-fit: cover;
+  object-position: center center;
+  z-index: -2;
+  pointer-events: none;
+  user-select: none;
+}
+
+.clinic-pages-root .ref-page-hero-veil {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-position: center center;
-  background-size: cover;
+  background: linear-gradient(
+    180deg,
+    var(--c-hero-veil-top) 0%,
+    var(--c-hero-veil-bot) 100%
+  );
   pointer-events: none;
-}
-
-.clinic-pages-root .ref-page-hero--faqs::before {
-  background-image:
-    linear-gradient(180deg, var(--c-hero-veil-top) 0%, var(--c-hero-veil-bot) 100%),
-    url("/images/paginas/portada-faqs.webp");
-}
-
-.clinic-pages-root .ref-page-hero--contact::before {
-  background-image:
-    linear-gradient(180deg, var(--c-hero-veil-top) 0%, var(--c-hero-veil-bot) 100%),
-    url("/images/paginas/portada-contactanos.webp");
 }
 
 @media (min-width: 768px) {

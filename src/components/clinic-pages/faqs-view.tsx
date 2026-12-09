@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { SiteHeader } from "@/components/layout/site-header";
 import { Button } from "@/components/ui/button";
@@ -72,6 +73,16 @@ export function FaqsView() {
           aria-label="Encabezado de preguntas frecuentes"
           className="ref-page-hero ref-page-hero--faqs"
         >
+          <Image
+            src="/images/paginas/portada-faqs.webp"
+            alt=""
+            fill
+            preload
+            fetchPriority="high"
+            sizes="100vw"
+            className="ref-page-hero-bg"
+          />
+          <div className="ref-page-hero-veil" aria-hidden="true" />
           <div className="ref-container">
             <div className="ref-page-hero-box">
               <h1 className="ref-page-h1">Preguntas Frecuentes</h1>

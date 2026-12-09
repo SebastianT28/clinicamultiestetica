@@ -9,16 +9,26 @@ const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 31536000,
-    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
-    imageSizes: [48, 64, 96, 128, 256, 384],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1440, 1920],
+    imageSizes: [48, 64, 96, 128, 256, 384, 448, 512],
   },
   experimental: {
-    optimizePackageImports: ["lucide-react"],
+    inlineCss: true,
+    optimizePackageImports: ["lucide-react", "@base-ui/react"],
   },
   async headers() {
     return [
       {
         source: "/(images|brand|videos)/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
+        source: "/icon.svg",
         headers: [
           {
             key: "Cache-Control",

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { MobileSmartDock } from "@/components/layout/mobile-smart-dock";
@@ -36,54 +36,6 @@ export function ServicesShell({
   activeServiceSlug,
   activeServiceName,
 }: ServicesShellProps) {
-  const cursorDotRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    const cursorEl = cursorDotRef.current;
-    if (
-      !cursorEl ||
-      !window.matchMedia("(hover: hover) and (pointer: fine)").matches ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return;
-    }
-
-    let tx = -40;
-    let ty = -40;
-    let cx = -40;
-    let cy = -40;
-    let active = false;
-    let rafId = 0;
-
-    const onMove = (e: PointerEvent) => {
-      tx = e.clientX;
-      ty = e.clientY;
-      if (!active) {
-        cx = tx;
-        cy = ty;
-        active = true;
-        cursorEl.style.opacity = "0.85";
-      }
-    };
-
-    window.addEventListener("pointermove", onMove, { passive: true });
-
-    const loop = () => {
-      if (active) {
-        cx += (tx - cx) * 0.15;
-        cy += (ty - cy) * 0.15;
-        cursorEl.style.transform = `translate3d(${(cx - 4) / 16}rem, ${(cy - 4) / 16}rem, 0)`;
-      }
-      rafId = requestAnimationFrame(loop);
-    };
-    rafId = requestAnimationFrame(loop);
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener("pointermove", onMove);
-    };
-  }, []);
-
   const headerCtaHref = activeServiceSlug
     ? "#evaluacion"
     : "/contactanos#formulario-contacto";
@@ -341,13 +293,6 @@ export function ServicesShell({
         activeServiceSlug={activeServiceSlug}
         activeServiceName={activeServiceName}
         bookingFormHref={headerCtaHref}
-      />
-
-      <div
-        ref={cursorDotRef}
-        id="magic-cursor-dot"
-        className="magic-cursor-dot"
-        aria-hidden="true"
       />
     </div>
   );

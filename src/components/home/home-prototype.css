@@ -1559,12 +1559,8 @@
 }
 
 /* ==========================================================================
-   CURSOR SUTIL DE ESCRITORIO Y EFECTOS DE IMAGEN
+   EFECTOS DE IMAGEN
    ========================================================================== */
-.home-ref-root .magic-cursor-dot {
-  display: none;
-}
-
 .home-ref-root .img-sheen {
   overflow: clip;
 }
@@ -1577,20 +1573,6 @@
    ESTADOS HOVER EXCLUSIVOS PARA PUNTERO FINO
    ========================================================================== */
 @media (hover: hover) and (pointer: fine) {
-  .home-ref-root .magic-cursor-dot {
-    position: fixed;
-    left: 0;
-    top: 0;
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 624.9375rem;
-    background-color: var(--c-gold);
-    pointer-events: none;
-    z-index: 140;
-    display: block;
-    opacity: 0;
-  }
-
   .home-ref-root .nav-top-link:hover {
     opacity: 0.76;
     background-color: transparent;
@@ -1940,10 +1922,6 @@
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     transition-delay: 0ms !important;
-  }
-
-  .home-ref-root .magic-cursor-dot {
-    display: none !important;
   }
 }
 

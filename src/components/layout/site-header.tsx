@@ -132,8 +132,9 @@ export function SiteHeader({
       src="/brand/logo-horizontal-dra-gabriela-blanco-dorado.png"
       alt="Dra. Gabriela Delgado Clínica Multiestética"
       width={260}
-      height={72}
-      priority
+      height={68}
+      loading="eager"
+      sizes="(max-width: 640px) 180px, 240px"
       className="site-logo-img select-none"
     />
   );

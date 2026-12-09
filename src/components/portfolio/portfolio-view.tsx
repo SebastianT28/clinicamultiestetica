@@ -40,6 +40,9 @@ export function PortfolioView() {
   const [animReady, setAnimReady] = useState(false);
   const [activeFilter, setActiveFilter] = useState<PortfolioCategoryKey>("all");
   const [peekingMap, setPeekingMap] = useState<Record<string, boolean>>({});
+  const [warmedBeforeMap, setWarmedBeforeMap] = useState<
+    Record<string, boolean>
+  >({});
 
   const [modalOpen, setModalOpen] = useState(false);
   const [currentCaseIdx, setCurrentCaseIdx] = useState(0);
@@ -107,7 +110,12 @@ export function PortfolioView() {
 
   const activeCase = PORTFOLIO_CASES[currentCaseIdx] ?? PORTFOLIO_CASES[0];
 
+  const warmBeforeImage = useCallback((slug: string) => {
+    setWarmedBeforeMap((prev) => (prev[slug] ? prev : { ...prev, [slug]: true }));
+  }, []);
+
   const toggleCardPeek = useCallback((slug: string) => {
+    setWarmedBeforeMap((prev) => (prev[slug] ? prev : { ...prev, [slug]: true }));
     setPeekingMap((prev) => ({
       ...prev,
       [slug]: !prev[slug],
@@ -284,6 +292,8 @@ export function PortfolioView() {
                 const isVisible =
                   activeFilter === "all" || item.category === activeFilter;
                 const isPeeking = Boolean(peekingMap[item.slug]);
+                const shouldRenderBefore =
+                  isPeeking || Boolean(warmedBeforeMap[item.slug]);
                 const visibleOrder = Math.max(0, visibleIndices.indexOf(idx));
                 const cardDelayMs = (visibleOrder % 3) * 140;
 
@@ -296,6 +306,8 @@ export function PortfolioView() {
                     data-peek-before={isPeeking ? "true" : "false"}
                     hidden={!isVisible}
                     inert={!isVisible}
+                    onPointerEnter={() => warmBeforeImage(item.slug)}
+                    onFocus={() => warmBeforeImage(item.slug)}
                     style={
                       {
                         "--wow-delay": `${cardDelayMs}ms`,
@@ -308,18 +320,22 @@ export function PortfolioView() {
                         src={item.afterSrc}
                         alt={`Resultado después de ${item.modalTitle} · Dra. Gabriela Delgado`}
                         fill
-                        priority={idx < 3}
-                        sizes="(min-width: 1088px) 31vw, (min-width: 768px) 46vw, 94vw"
+                        preload={idx === 0}
+                        fetchPriority={idx === 0 ? "high" : undefined}
+                        loading={idx < 3 ? "eager" : "lazy"}
+                        sizes="(min-width: 1280px) 388px, (min-width: 1088px) 30vw, (min-width: 768px) 46vw, 92vw"
                         className="case-img"
                       />
                       <div className="case-before-layer" aria-hidden="true">
-                        <Image
-                          src={item.beforeSrc}
-                          alt=""
-                          fill
-                          sizes="(min-width: 1088px) 31vw, (min-width: 768px) 46vw, 94vw"
-                          className="case-img"
-                        />
+                        {shouldRenderBefore ? (
+                          <Image
+                            src={item.beforeSrc}
+                            alt=""
+                            fill
+                            sizes="(min-width: 1280px) 388px, (min-width: 1088px) 30vw, (min-width: 768px) 46vw, 92vw"
+                            className="case-img"
+                          />
+                        ) : null}
                       </div>
 
                       <div className="case-top-bar">
@@ -343,7 +359,7 @@ export function PortfolioView() {
                         <span className="case-dot-sep" aria-hidden="true" />
                         <span className="case-meta-time">{item.recovery}</span>
                       </div>
-                      <h3 className="case-card-title">{item.cardTitle}</h3>
+                      <h2 className="case-card-title">{item.cardTitle}</h2>
                       <p className="case-card-goal">{item.cardGoal}</p>
                       <div className="case-card-actions">
                         <Button
