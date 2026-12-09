@@ -177,15 +177,6 @@ export function AboutView() {
   const [patientPhone, setPatientPhone] = useState("");
   const [formStatus, setFormStatus] = useState("");
 
-  // Respeto a prefers-reduced-motion en el video de portada
-  useEffect(() => {
-    const vid = heroVideoRef.current?.getVideoElement();
-    if (!vid) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      vid.pause();
-    }
-  }, []);
-
   // Scrollytelling vertical en escritorio + firma caligráfica
   useEffect(() => {
     const cards = bioCardRefs.current.filter(

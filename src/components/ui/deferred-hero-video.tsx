@@ -25,7 +25,6 @@ interface DeferredHeroVideoProps {
 
 interface NetworkInformationLike {
   saveData?: boolean;
-  effectiveType?: string;
 }
 
 export const DeferredHeroVideo = forwardRef<
@@ -60,17 +59,10 @@ export const DeferredHeroVideo = forwardRef<
       if (activatedRef.current) return;
 
       if (!forceEvenOnDataSaver && typeof window !== "undefined") {
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          return;
-        }
         const conn = (
           navigator as Navigator & { connection?: NetworkInformationLike }
         ).connection;
-        if (
-          conn?.saveData ||
-          conn?.effectiveType === "slow-2g" ||
-          conn?.effectiveType === "2g"
-        ) {
+        if (conn?.saveData) {
           return;
         }
       }
@@ -92,117 +84,150 @@ export const DeferredHeroVideo = forwardRef<
           activateVideo(true);
           return;
         }
-        vid.currentTime = getNextTime(vid.currentTime);
+        if (vid.readyState >= 1) {
+          vid.currentTime = getNextTime(vid.currentTime);
+        } else {
+          pendingSeekFnRef.current = getNextTime;
+        }
+        vid.muted = true;
         vid.play().catch(() => {});
       },
     }),
     [activateVideo, activeSrc]
   );
 
+  // Desktop (>= 768px): auto-start 120ms after first frame.
+  // Mobile (< 768px): auto-start immediately on first touch/scroll OR automatically 2.6s after window load
+  // so mobile CPUs finish React hydration & LCP paint without video-decode TBT contention.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    let timerId: number | null = null;
+    let rafId = 0;
+    let cleanedUp = false;
+
+    const isMobileViewport = window.innerWidth < 768;
+
+    if (!isMobileViewport) {
+      rafId = window.requestAnimationFrame(() => {
+        timerId = window.setTimeout(() => {
+          if (!cleanedUp) activateVideo(false);
+        }, 120);
+      });
+      return () => {
+        cleanedUp = true;
+        window.cancelAnimationFrame(rafId);
+        if (timerId !== null) window.clearTimeout(timerId);
+      };
+    }
+
+    const triggerMobile = () => {
+      if (cleanedUp) return;
+      cleanupMobileListeners();
+      activateVideo(false);
+    };
+
+    const cleanupMobileListeners = () => {
+      if (timerId !== null) {
+        window.clearTimeout(timerId);
+        timerId = null;
+      }
+      window.removeEventListener("touchstart", triggerMobile);
+      window.removeEventListener("touchmove", triggerMobile);
+      window.removeEventListener("pointerdown", triggerMobile);
+      window.removeEventListener("scroll", triggerMobile);
+    };
+
+    const scheduleMobileAutoStart = () => {
+      if (cleanedUp) return;
+      window.addEventListener("touchstart", triggerMobile, {
+        once: true,
+        passive: true,
+      });
+      window.addEventListener("touchmove", triggerMobile, {
+        once: true,
+        passive: true,
+      });
+      window.addEventListener("pointerdown", triggerMobile, {
+        once: true,
+        passive: true,
+      });
+      window.addEventListener("scroll", triggerMobile, {
+        once: true,
+        passive: true,
+      });
+      timerId = window.setTimeout(triggerMobile, 3300);
+    };
+
+    if (document.readyState === "complete") {
+      scheduleMobileAutoStart();
+    } else {
+      window.addEventListener("load", scheduleMobileAutoStart, { once: true });
+    }
+
+    return () => {
+      cleanedUp = true;
+      window.removeEventListener("load", scheduleMobileAutoStart);
+      cleanupMobileListeners();
+    };
+  }, [activateVideo]);
+
+  // Ensure muted autoplay kicks off reliably across Chrome, Safari, Edge, iOS, and Android
   useEffect(() => {
     if (!activeSrc) return;
     const vid = videoRef.current;
     if (!vid) return;
 
-    const handleLoadedMetadata = () => {
-      if (pendingSeekFnRef.current) {
+    vid.defaultMuted = true;
+    vid.muted = true;
+    vid.playsInline = true;
+    vid.load();
+
+    const applySeekAndPlay = () => {
+      vid.defaultMuted = true;
+      vid.muted = true;
+      if (pendingSeekFnRef.current && vid.readyState >= 1) {
         const fn = pendingSeekFnRef.current;
         pendingSeekFnRef.current = null;
         vid.currentTime = fn(vid.currentTime);
       }
-      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        vid.play().catch(() => {});
+      const playPromise = vid.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {});
       }
     };
 
-    if (vid.readyState >= 1) {
-      handleLoadedMetadata();
-    } else {
-      vid.addEventListener("loadedmetadata", handleLoadedMetadata, {
-        once: true,
-      });
-    }
+    applySeekAndPlay();
+    vid.addEventListener("loadedmetadata", applySeekAndPlay, { once: true });
+    vid.addEventListener("canplay", applySeekAndPlay, { once: true });
 
     return () => {
-      vid.removeEventListener("loadedmetadata", handleLoadedMetadata);
+      vid.removeEventListener("loadedmetadata", applySeekAndPlay);
+      vid.removeEventListener("canplay", applySeekAndPlay);
     };
   }, [activeSrc]);
 
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return;
-    }
-
-    let idleTimer: number | null = null;
-    let cleanedUp = false;
-
-    const trigger = () => {
-      if (cleanedUp) return;
-      cleanupListeners();
-      activateVideo(false);
-    };
-
-    const cleanupListeners = () => {
-      if (idleTimer !== null) {
-        window.clearTimeout(idleTimer);
-        idleTimer = null;
-      }
-      window.removeEventListener("pointerdown", trigger);
-      window.removeEventListener("touchstart", trigger);
-      window.removeEventListener("scroll", trigger);
-      window.removeEventListener("keydown", trigger);
-    };
-
-    const scheduleAfterLoad = () => {
-      if (cleanedUp) return;
-      window.addEventListener("pointerdown", trigger, {
-        once: true,
-        passive: true,
-      });
-      window.addEventListener("touchstart", trigger, {
-        once: true,
-        passive: true,
-      });
-      window.addEventListener("scroll", trigger, {
-        once: true,
-        passive: true,
-      });
-      window.addEventListener("keydown", trigger, {
-        once: true,
-        passive: true,
-      });
-      idleTimer = window.setTimeout(trigger, 3200);
-    };
-
-    if (document.readyState === "complete") {
-      scheduleAfterLoad();
-    } else {
-      window.addEventListener("load", scheduleAfterLoad, { once: true });
-    }
-
-    return () => {
-      cleanedUp = true;
-      window.removeEventListener("load", scheduleAfterLoad);
-      cleanupListeners();
-    };
-  }, [activateVideo]);
+  const markReady = useCallback(() => {
+    setIsReadyToShow(true);
+  }, []);
 
   return (
     <video
       ref={videoRef}
       id={id}
       src={activeSrc}
+      autoPlay={Boolean(activeSrc)}
       muted
       loop
       playsInline
-      preload="none"
+      preload={activeSrc ? "auto" : "none"}
       aria-hidden="true"
-      onPlaying={() => setIsReadyToShow(true)}
+      onLoadedData={markReady}
+      onCanPlay={markReady}
+      onPlaying={markReady}
       onTimeUpdate={onTimeUpdate}
       style={{
         opacity: isReadyToShow ? targetOpacity : 0,
-        transition: "opacity 420ms ease-out",
       }}
       className={className}
     />

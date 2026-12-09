@@ -350,7 +350,6 @@ export function HomeView() {
       "(prefers-reduced-motion: reduce)"
     ).matches;
     if (reducedMotion) {
-      heroVideoRef.current?.getVideoElement()?.pause();
       return;
     }
 
